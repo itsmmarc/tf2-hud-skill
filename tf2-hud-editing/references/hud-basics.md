@@ -137,5 +137,9 @@ Scheme
 }
 ```
 
-- HUD images usually live under `materials/vgui/replay/thumbnails/`. That folder is the usual convention for custom HUD materials. Keep to it unless the HUD already uses something else.
+- Put HUD images under `materials/vgui/replay/thumbnails/` so they still load on `sv_pure` servers (Valve's official casual servers use `sv_pure`):
+  - `sv_pure 1` and `2` load `pure_server_full.txt`, which marks all of `materials\...` as `trusted_source`. Files there must come from Valve's signed VPKs, so a HUD's own `.vmt`/`.vtf` files are refused.
+  - The engine adds two exceptions of its own that a server whitelist can't take away: `materials/vgui/replay/thumbnails/...` (replay screenshots) and `materials/vgui/logos/...` (sprays). Both patterns are in the engine binary, in the whitelist's `...` syntax (`bin/engine` strings). The public whitelist files don't list them.
+  - Anything else under `materials/` (digit textures, menu art, `materials/hud/...` overrides) falls back to the stock file or shows as missing on those servers.
+  - Point `ImagePanel` `image` keys at `replay/thumbnails/<hud>/...` (relative to `materials/vgui/`). A HUD folder name in the path keeps them from clashing with another mod.
 - `.vtf` textures should be power-of-two sized. Compress with alpha (DXT5) or keep BGRA8888 for crisp UI.
