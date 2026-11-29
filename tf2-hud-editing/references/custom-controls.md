@@ -68,12 +68,12 @@ Draw the visuals with labels and images. Put an invisible `CExButton` on top for
     "border_default"        "NoBorder"
     "border_armed"          "mh_HoverBorder"     // hover outline from clientscheme Borders
     "command"               "engine mh_example; hud_reloadscheme"
-    "actionsignallevel"     "4"                   // parents between this button and MainMenuOverride
+    "actionsignallevel"     "4"                   // exact number of parents up to MainMenuOverride; too high crashes
     "sound_depressed"       "UI/buttonclick.wav"
 }
 ```
 
-- `actionsignallevel` sends the command up that many parents, to a panel that runs `engine` commands. Count the button's parent panels up to `MainMenuOverride`. If a button does nothing, check this first.
+- `actionsignallevel` sends the command up that many parents, to a panel that runs `engine` commands. **It must be exact: count the button's parent panels up to `MainMenuOverride`.** Too low and the click does nothing. Too high crashes the game. Recount whenever you move a button into or out of a container.
 - Set `"mouseinputenabled" "0"` on labels and images above the button, so they don't swallow its clicks.
 - For a full reload where `hud_reloadscheme` isn't enough, use `engine mh_example; hud_reloadscheme; toggle mat_aaquality`.
 
