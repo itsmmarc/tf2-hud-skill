@@ -90,7 +90,7 @@ alias mh_mkdir "host_writeconfig mh_cfg_backup.cfg full; ds_dir cfg/myhud; ds_lo
      - Colors: echo a scheme color _name_ (`fgcolor_override; echo mh_Red`), not `"255 0 0 255"`.
      - VMT vectors such as `"[1 0 0]"` and `"{255 0 0}"`: put them in a small HUD file and echo a `#base` pointer to it (see `vmt.md`).
 - `;` ends a command and `//` starts a comment, so neither can be echoed. Avoid `"` entirely.
-- Keep names short. They count toward the path limit, and they're typed in many places.
+- Keep names short. They count toward the path limit, and they're typed in many places. Alias names longer than 31 characters are rejected (`Alias name is too long`), so `<prefix><setting>_<value>` has to fit in 31.
 
 ## What to write into a logged file
 
