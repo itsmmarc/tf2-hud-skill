@@ -81,7 +81,15 @@ Proxies run code each frame the material is drawn and write the results into mat
 - Proxies run top to bottom, every frame the material renders. Variables keep their values between frames, so you can store previous values (`$prev_x`) and timers.
 - `srcVar*` and `resultVar` take a variable name, never a literal. Declare constants (`"$0" "0"`, `"$1" "1"`, `"$10" "10"`) in a shared constants file and `#base` it.
 - Index vector components with `$pos[0]`.
-- A material's variables are shared by everyone drawing it. To show several values (each digit of a number, left and right copies), make one material per instance: a tiny VMT that sets one variable (`$isLeft 1`) and `#base`s the shared logic.
+- Each loaded VMT runs its own copy of the proxies with its own variables. To draw variations of the same logic (each digit position, left and right copies), give each one a small VMT that sets a flag and `#base`s the shared logic file. The logic reads the flag to change what it does:
+
+  ```
+  // materials/speedo/h/d_l.vmt: the left digit
+  "#base" "main.vmt"          // shared variables, proxies and the $isLeft-driven branches
+  "UnlitGeneric" { "$isLeft" "1" }
+  ```
+
+  `main.vmt` declares `"$isLeft" "0"` and uses it in its maths (for example multiplying the left-digit result by `$isLeft`). `d_l.vmt` beats that default because a file's own keys outrank its bases.
 
 ### Proxy reference (from `game/client/mathproxy.cpp`, `proxyplayer.cpp`, `matrixproxy.cpp`)
 
