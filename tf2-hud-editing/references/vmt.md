@@ -67,7 +67,7 @@ Proxies run code each frame the material is drawn and write the results into mat
     "$basetexture" "vgui/replay/thumbnails/mh/digits"
     "$translucent" "1"
     "$v"     "0"          // declare every variable you use
-    "$one"   "1"          // constants must be variables too
+    "$ten"   "10"         // srcVar* can't take literals, so constants are variables
     "$translate" "[0 0]"
     "Proxies"
     {
@@ -79,7 +79,11 @@ Proxies run code each frame the material is drawn and write the results into mat
 ```
 
 - Proxies run top to bottom, every frame the material renders. Variables keep their values between frames, so you can store previous values (`$prev_x`) and timers.
-- `srcVar*` and `resultVar` take a variable name, never a literal. Declare constants (`"$0" "0"`, `"$1" "1"`, `"$10" "10"`) in a shared constants file and `#base` it.
+- **Literals work in some keys and not others** (`game/client/functionproxy.cpp`, `mathproxy.cpp`):
+  - `srcVar1`, `srcVar2`, `resultVar`, `lessEqualVar`, `greaterVar` and the `TextureTransform`/`MatrixRotate` `*Var` keys are always looked up as variable names (`FindVar`). A literal like `"srcVar2" "10"` looks for a variable called `10`, finds none, and `Init` fails. **The whole proxy is then skipped** (at most a console warning), so its `resultVar` never changes. That's the "sometimes it doesn't work" case.
+  - Keys read through `CFloatInput` accept either a number or a variable: `Clamp` `min`/`max`, `WrapMinMax`/`UniformNoise`/`Exponential` `minVal`/`maxVal`, `Exponential` `scale`/`offset`, `Sine` `sineMin`/`sineMax`/`sinePeriod`/`timeOffset`, `LinearRamp` `rate`/`initialValue`, `MatrixRotate` `angle`. If the text parses as a number (`sscanf %f`), it's used as a constant.
+  - `scale` on `PlayerSpeed`/`PlayerPosition` and similar is a plain number.
+  - For the variable-only keys, declare constants (`"$0" "0"`, `"$1" "1"`, `"$10" "10"`) in a shared constants file and `#base` it.
 - Index vector components with `$pos[0]`.
 - A material's variables are shared by everyone drawing it. To show several values (each digit of a number, left and right copies), make one material per instance: a tiny VMT that sets one variable (`$isLeft 1`) and `#base`s the shared logic.
 
