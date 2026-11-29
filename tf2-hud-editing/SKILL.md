@@ -5,7 +5,7 @@ description: Edit or build Team Fortress 2 HUDs, from basic .res layout and sche
 
 # TF2 HUD editing
 
-A TF2 HUD is a folder in `tf/custom/<hud>/` that overrides the game's `resource/`, `scripts/`, `materials/` and `cfg/` files. Everything is KeyValues text (`.res`, `.txt`, `.vmt`) plus console scripts (`.cfg`). There's no build step. The game reads the files, and some changes need a reload command or a restart (see "Reloading" below).
+A TF2 HUD is a folder in `tf/custom/<hud>/` that overrides the game's `resource/`, `scripts/`, `materials/` and `cfg/` files. Everything is KeyValues text (`.res`, `.txt`, `.vmt`) plus console scripts (`.cfg`, `.txt` - txt scripts need to include the file extension with the file name when executing, eg `exec config.txt`). There's no build step. The game reads the files, and some changes need a reload command or a restart (see "Reloading" below).
 
 ## Before you edit
 
@@ -35,7 +35,7 @@ Load only the reference you need. `properties.md` is a lookup table, so search i
 - A missing or empty `#base` file is skipped silently, so design every option so that _an empty file means the default_.
 - **`#base` paths are relative to the folder of the file that holds the `#base` line.** Count `../` up to `tf/` (for example `resource/ui/x.res` → `../../../../cfg/<hud>/x.txt`). VMTs differ; see `vmt.md`. Keep folder and file names short: nested `#base` paths get joined together, and long ones break silently.
 - **Root names in a `#base`d file are ignored.** Only the keys inside the root block merge.
-- **Console limits when writing files:** quotes can't nest inside an alias, so values can't contain spaces. `;` ends a command and `//` starts a comment. `echo` may write words out of order, so echo one word per `echo`. Use named scheme colors and localization tokens (`#mh_some_text` in `resource/chat_english.txt`) wherever you'd otherwise need a space.
+- **Console limits when writing files:** quotes can't nest inside an alias, so values can't contain spaces. `;` ends a command and `//` starts a comment. `echo` may write words out of order, so echo one word per `echo` when writing to a file. Use named scheme colors and localization tokens (`#mh_some_text` in `resource/chat_english.txt`) wherever you'd otherwise need a space.
 - **`sixense_clear_bindings; sixense_write_bindings <path>` empties a file, but only under `tf/cfg/`.** All logged state files go in `tf/cfg/<hud>/`.
 - Positions and sizes are in a 480-tall proportional space, scaled by screen height and truncated. Panels are positioned against their parent, or against the screen unless `proportionaltoparent` is set.
 - Prefer the Source SDK 2013 code (`ValveSoftware/source-sdk-2013`, `src/vgui2/vgui_controls/`, `src/game/client/`) over forum lore when you're unsure what a key does. Say so when the game's behaviour is uncertain, and ask the user to test it in-game.

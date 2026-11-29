@@ -97,7 +97,7 @@ alias mh_mkdir "host_writeconfig mh_cfg_backup.cfg full; ds_dir cfg/myhud; ds_lo
 | Payload              | Echo                                                   | Use for                                                                                                                                                                 |
 | -------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Pointer**          | `echo #base; echo ../../custom/myhud/path/variant.res` | Swapping between whole prepared variants (layouts, color sets, VMTs). The variant files live in the HUD and can hold anything, spaces included. Most robust; prefer it. |
-| **Inline KeyValues** | `echo X{MainMenuOverride{Page_Two{visible; echo 1}}}`  | Small switches, like one panel's visibility or one label's token. No extra file per option, but it can't contain spaces.                                                |
+| **Inline KeyValues** | `echo X{MainMenuOverride{Page_Two{visible; echo 1}}}`  | Small switches, like one panel's visibility or one label's token. No extra file per option, but it can't contain spaces and it's harder to maintain.                    |
 | **Script**           | `echo alias; echo mh_skeys_toggle; echo mh_skeys_off`  | Saved state for toggles and settings that are cvars or aliases. `exec` the file at startup.                                                                             |
 
 Pointers and inline KeyValues are read by `#base` lines. Scripts are read by `exec`. One logged file should hold one kind.

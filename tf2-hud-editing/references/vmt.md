@@ -117,7 +117,6 @@ Proxies run code each frame the material is drawn and write the results into mat
 - **Speed from position:** differentiate `PlayerPosition` over the `CurrentTime` delta, using `$pos[0]`, `$pos[1]`, `$pos[2]`. Horizontal speed is `sqrt(dx² + dy²) / dt`. Approximate the square root iteratively or use `Exponential` with a log identity.
 - **Digits:** put the glyphs 0–9 side by side in one strip texture. For each digit, take `Int(value / 10^n)`, then `WrapMinMax` 0–10, then multiply by the glyph width ÷ the texture width, and feed that to `TextureTransform`'s `translateVar`. A "blank" glyph position hides leading zeros. One material per digit position.
 - **Colors by range:** compute flags for each range and blend `$color` from `$colorMain`/`$colorGood`/... variables. Ranges and colors can be separate `#base`d files, so the menu can log each one independently.
-- **Rainbow:** add a small `UniformNoise` amount to each channel every frame, gated by an `$enableRainbow` flag that a logged file can set to 1.
 - **Precision:** `CurrentTime` keeps growing while a map runs, and float precision drops as it grows. Proxy timers get noisier on long-running maps (jumphud's known speedo flicker).
 
 ### Showing proxy materials in the HUD

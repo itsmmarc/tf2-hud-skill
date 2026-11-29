@@ -35,6 +35,7 @@ Files a HUD writes at runtime go in `tf/cfg/<hud>/`, not in the HUD folder. That
 ## KeyValues syntax
 
 ```
+#base "other.res"              // must sit outside every block, normally at the top
 "RootName"                      // ignored when the file is #base'd
 {
     "PanelName"
@@ -46,14 +47,13 @@ Files a HUD writes at runtime go in `tf/cfg/<hud>/`, not in the HUD folder. That
         "visible"       "0"   [!$WIN32]
     }
 }
-#base "other.res"              // must sit outside every block, normally at the top
 ```
 
 - Quotes are optional around a token with no spaces or special characters. `{` and `}` end a token, so `a{b{c 1}}` parses.
 - Keys are case-insensitive.
 - `//` starts a comment.
 - When a key is repeated in one block, the first value counts (conditional lines that fail are skipped).
-- `#base` merges another file in (see `base-log.md` for priority and paths). `#include` is different: it doesn't merge, it appends the other file's root block after this one as a separate block, which most panels never read. Use `#base`.
+- `#base` merges another file in (see `base-log.md` for priority and paths).
 
 ## Sizes, positions and scaling
 
