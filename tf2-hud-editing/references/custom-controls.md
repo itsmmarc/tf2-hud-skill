@@ -51,7 +51,10 @@ mh_popup_clear      // popovers never survive a restart
 
 ## A clickable area (used by every control)
 
-Draw the visuals with labels and images. Put an invisible `CExButton` on top for the click and hover.
+A control's click area can be any button:
+
+- **A visible `CExButton` or `CExImageButton`** when the button itself is the visual: give it `labelText`, `font`, the per-state colors (`defaultFgColor_override`, `armedBgColor_override`, ...) and borders, or `image_default`/`image_armed` for an image button. Simplest when the control is one block of text or one icon.
+- **An invisible `CExButton` on top of labels and images** (below) when the visuals are several panels that the button can't draw itself, like a checkbox with a tick and a label, or a dropdown row.
 
 ```
 "Click"
