@@ -122,4 +122,8 @@ Credit: cueki's hud-screenspace-shaders is the reference implementation.
 
 ## Preloading
 
-Materials (especially proxy materials) and some panels only initialize the first time they're drawn. Draw them once, invisibly, on the main menu: an `EditablePanel` of `ImagePanel`s at `xpos 9999` `#base`d into `mainmenuoverride.res`. jumphud also preloads textures in `resource/ui/dev/texture_preload.res`.
+Preloading gets custom images past `sv_pure`. A server's pure rules apply to files loaded while connected to it. A HUD material outside the engine's exempt folders (`materials/vgui/replay/thumbnails/...`, `materials/vgui/logos/...`) that's first requested on a pure server is refused and falls back to the stock file or a missing texture. The main menu has no server and no pure rules, so a material drawn there loads from the HUD and stays in memory afterwards.
+
+Draw every such image once, invisibly, on the main menu: an `EditablePanel` of `ImagePanel`s at `xpos 9999`, `#base`d into `mainmenuoverride.res`. List each material the HUD uses outside `replay/thumbnails`. A material that's never drawn on the menu isn't covered.
+
+A material reloaded later while connected (`mat_reloadmaterial`, or after a map that packs the same file) is probably checked again, so test reload buttons on a pure server (unverified).
