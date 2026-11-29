@@ -48,11 +48,13 @@ Keys each control reads in `ApplySettings` (Source SDK 2013: `src/vgui2/vgui_con
 | `textinsetx`, `textinsety`                     | int                                                                                                | text offset inside the panel                          |
 | `use_proportional_insets`                      | 0/1                                                                                                | scale the insets                                      |
 | `wrap`, `centerwrap`                           | 0/1                                                                                                | wrap lines; centre each wrapped line                  |
-| `allcaps`                                      | 0/1                                                                                                |                                                       |
+| `allcaps`                                      | 0/1                                                                                                | can truncate text that fits (see note below the table) |
 | `auto_wide_tocontents`, `auto_tall_tocontents` | 0/1                                                                                                | size to the text                                      |
 | `associate`                                    | panel name                                                                                         | focus that control when the label's hotkey is pressed |
 | `brighttext`, `dulltext`                       | 0/1                                                                                                | scheme bright/dull text color                         |
 | `fgcolor`                                      | _Color_                                                                                            | CExLabel: text color (also `fgcolor_override`)        |
+
+**`allcaps` truncation:** `"allcaps" "1"` can cut text off with an ellipsis even when the label has room: `example_string` with `allcaps 1` may draw `EXAMP...`, while `EXAMPLE_STRING` with `allcaps 0` draws in full (user-tested). In the SDK's `Label::ApplySettings`, `labelText` is set before `allcaps` is read. `SetText` sizes the text image from the lowercase string, and `SetAllCaps` doesn't measure it again, so the space set aside is the lowercase width while the uppercase glyphs draw wider. **Write the text in upper case (in the string itself or the `chat_english.txt` token) and leave `allcaps` at 0.** Use `allcaps 1` only for labels with plenty of spare width, and check them in-game.
 
 ## Button [Label] / CExButton [Button]
 
