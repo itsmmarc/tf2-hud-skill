@@ -1,0 +1,245 @@
+# Custom controls with #base log
+
+VGUI has no data binding, so HUD menus fake it. Each control is a set of static panels whose visibility is decided by small logged files (see `base-log.md`). A click runs `engine <alias>; hud_reloadscheme`. The alias rewrites a file, and the reload redraws the menu from it.
+
+The templates use prefix `mh_`, HUD folder `myhud`, and a menu at `MainMenuOverride > MH_Menu`. Rename all three. Copy panel names exactly, including case: `#base` merges blocks by exact name.
+
+## The skeleton
+
+Menus live on the main menu (`MainMenuOverride`). Visibility is driven from `scripts/hudlayout.res`, because hudlayout's `MainMenuOverride` block overrides `mainmenuoverride.res` and is reread by `hud_reloadscheme`.
+
+```
+// resource/ui/mainmenuoverride.res
+"#base" "custom/menu/mh_menu.res"          // the menu's panels, all hidden by default where needed
+"#base" "mainmenuoverride_base.res"         // the stock main menu
+```
+
+```
+// scripts/hudlayout.res: logged state first, defaults last
+"#base" "../../../cfg/myhud/mh_page.txt"     // which page is open
+"#base" "../../../cfg/myhud/mh_popup.txt"    // which popover is open (transient)
+"#base" "../../../cfg/myhud/mh_chk_a.txt"    // one file per checkbox/radio/dropdown display
+"#base" "layouts/mh_menu_defaults.res"       // what an empty state looks like
+"Resource/HudLayout.res" { ... }    // must not contain MainMenuOverride keys, or they'd outrank the logged files
+```
+
+```
+// scripts/layouts/mh_menu_defaults.res: lowest priority, so any logged file beats it
+"x"
+{
+    "MainMenuOverride"
+    {
+        "MH_Menu"
+        {
+            "Page_Home"   { "visible" "1" }
+            "Page_Colors" { "visible" "0" }
+            "Popup_Confirm" { "visible" "0" }
+        }
+    }
+}
+```
+
+```
+// cfg/mh_menu.cfg (exec'd from the HUD's startup script)
+alias mh_unlog "con_logfile console.log"
+alias mh_page_clear "sixense_clear_bindings; sixense_write_bindings myhud/mh_page.txt"
+alias mh_page_log   "con_logfile cfg/myhud/mh_page.txt"
+alias mh_popup_clear "sixense_clear_bindings; sixense_write_bindings myhud/mh_popup.txt"
+alias mh_popup_log   "con_logfile cfg/myhud/mh_popup.txt"
+mh_popup_clear      // popovers never survive a restart
+```
+
+## A clickable area (used by every control)
+
+Draw the visuals with labels and images. Put an invisible `CExButton` on top for the click and hover.
+
+```
+"Click"
+{
+    "ControlName"           "CExButton"
+    "fieldName"             "Click"
+    "xpos" "0"  "ypos" "0"  "zpos" "10"
+    "wide" "f0" "tall" "f0"
+    "proportionaltoparent"  "1"
+    "labelText"             ""
+    "font"                  ""
+    "paintbackground"       "0"
+    "paintborder"           "1"
+    "border_default"        "NoBorder"
+    "border_armed"          "mh_HoverBorder"     // hover outline from clientscheme Borders
+    "command"               "engine mh_example; hud_reloadscheme"
+    "actionsignallevel"     "4"                   // parents between this button and MainMenuOverride
+    "sound_depressed"       "UI/buttonclick.wav"
+}
+```
+
+- `actionsignallevel` sends the command up that many parents, to a panel that runs `engine` commands. Count the button's parent panels up to `MainMenuOverride`. If a button does nothing, check this first.
+- Set `"mouseinputenabled" "0"` on labels and images above the button, so they don't swallow its clicks.
+- For a full reload where `hud_reloadscheme` isn't enough, use `engine mh_example; hud_reloadscheme; toggle mat_aaquality`.
+
+## Multi-page layout
+
+One file holds the open page. Each page is an `EditablePanel` hidden by default. A nav button hides the home page and shows its own.
+
+```
+alias mh_go_home   "mh_page_clear"     // empty file = defaults = home page
+alias mh_go_colors "mh_page_clear; mh_page_log; echo X{MainMenuOverride{MH_Menu{Page_Home{visible; echo 0}Page_Colors{visible; echo 1}}}}; mh_unlog"
+```
+
+Nav button: `"command" "engine mh_go_colors; mh_popup_clear; hud_reloadscheme"`. Closing popovers on page change keeps state clean. Highlight the current tab the same way: add `Tab_Colors_Active{visible; echo 1}` to the same echo.
+
+Because the page file isn't cleared at startup, the menu reopens on the last page. Clear it at startup if you'd rather it didn't.
+
+## Popover, info panel, confirm dialog
+
+A popover is a hidden panel with a high `zpos`, opened through the shared popup file. Opening any popover replaces whichever was open.
+
+```
+"Popup_Confirm"
+{
+    "ControlName" "EditablePanel"  "fieldName" "Popup_Confirm"
+    "xpos" "0" "ypos" "0" "zpos" "100" "wide" "f0" "tall" "f0"
+    "proportionaltoparent" "1"  "visible" "0"
+    "paintbackground" "1"  "bgcolor_override" "mh_Dim"        // dims the page behind it
+    "Catch"   { ...Click template, full size, zpos 0,  "command" "engine mh_popup_clear; hud_reloadscheme" }   // click outside closes
+    "Box"     { "ControlName" "EditablePanel" "xpos" "cs-0.5" "ypos" "cs-0.5" "wide" "200" "tall" "90" "zpos" "1" ... }
+    "Message" { "ControlName" "CExLabel" "labelText" "" "zpos" "2" "wrap" "1" ... }
+    "Confirm_Reset"   { ...Click template, "visible" "0", "command" "engine mh_reset_all; mh_popup_clear; hud_reloadscheme" }
+    "Confirm_Restart" { ...Click template, "visible" "0", "command" "engine mh_popup_clear; gameui_allowescape; mat_queue_mode -1; gamemenucommand RestartWithNewLanguage"   // jumphud's way to restart the game }
+    "Cancel"  { ...Click template, "command" "engine mh_popup_clear; hud_reloadscheme" }
+}
+```
+
+One dialog serves every confirmation. The alias that opens it picks the message (a localization token, since there are spaces) and which confirm button shows:
+
+```
+// resource/chat_english.txt Tokens: "mh_msg_reset" "All your HUD settings will be lost!"
+alias mh_ask_reset "mh_popup_clear; mh_popup_log; echo X{MainMenuOverride{MH_Menu{Popup_Confirm{visible; echo 1; echo Message{labelText; echo #mh_msg_reset; echo }Confirm_Reset{visible; echo 1}}}}}; mh_unlog"
+```
+
+An info panel ("?" button) is the same thing without confirm buttons.
+
+## Checkbox
+
+A checkbox needs three things: the setting itself, the tick's visibility, and (for toggles that call aliases) saved state.
+
+If the setting is a cvar, use the built-in control and skip the rest:
+
+```
+"Check" { "ControlName" "CvarToggleCheckButton" "fieldName" "Check" "cvar_name" "r_drawviewmodel"
+          "labelText" "" "wide" "22" "tall" "22" "smallcheckimage" "0" "button_activation_type" "1" "mouseinputenabled" "0" }
+```
+
+(Put a Click button over the row with `"command" "engine toggle r_drawviewmodel"` so the whole row is clickable. The checkbox reads the cvar when the menu redraws.)
+
+For a HUD option, draw the tick yourself and log it:
+
+```
+// panels: Row_Trails > Box (empty square), Tick (label or image, visible 1 by default), Label, Click
+// defaults file: Row_Trails > Tick visible 1   (on by default; an empty mh_chk_trails.txt means "on")
+
+alias mh_trails_clear "sixense_clear_bindings; sixense_write_bindings myhud/mh_trails.txt"
+alias mh_trails_log   "con_logfile cfg/myhud/mh_trails.txt"
+alias mh_chk_trails_clear "sixense_clear_bindings; sixense_write_bindings myhud/mh_chk_trails.txt"
+alias mh_chk_trails_log   "con_logfile cfg/myhud/mh_chk_trails.txt"
+alias mh_st_trails_clear  "sixense_clear_bindings; sixense_write_bindings myhud/mh_st_trails.txt"
+alias mh_st_trails_log    "con_logfile cfg/myhud/mh_st_trails.txt"
+
+alias mh_trails_on  "mh_trails_clear; mh_chk_trails_clear; mh_st_trails_clear; mh_st_trails_log; echo alias; echo mh_trails_toggle; echo mh_trails_off; mh_unlog; alias mh_trails_toggle mh_trails_off"
+alias mh_trails_off "mh_trails_clear; mh_trails_log; echo #base; echo ../../custom/myhud/materials/effects/t/off.vmt; mh_unlog; mh_chk_trails_clear; mh_chk_trails_log; echo X{MainMenuOverride{MH_Menu{Page_Visuals{Row_Trails{Tick{visible; echo 0}}}}}}; mh_unlog; mh_st_trails_clear; mh_st_trails_log; echo alias; echo mh_trails_toggle; echo mh_trails_on; mh_unlog; alias mh_trails_toggle mh_trails_on"
+
+alias mh_trails_toggle "mh_trails_off"            // default state is on, so the first click turns it off
+exec myhud/mh_st_trails.txt                         // at startup: restores the saved toggle direction
+```
+
+Click: `"command" "engine mh_trails_toggle; mh_reload_mats; hud_reloadscheme"`.
+
+Keep each `_clear`, `_log`, `echo ...`, `mh_unlog` run together. Never start a second log before the first is unlogged.
+
+## Radio group
+
+Several options, one chosen. One file shows the selected marker, a second applies the value.
+
+```
+// panels: Row_Size > Opt_Small { Marker visible 0, Click }, Opt_Medium { Marker, Click }, Opt_Large { Marker, Click }
+// defaults: Opt_Medium > Marker visible 1   (medium is the default, so the empty file means medium)
+alias mh_size_small  "mh_size_clear; mh_size_log; echo #base; echo ../../custom/myhud/resource/ui/custom/size/small.res; mh_unlog; mh_rsize_clear; mh_rsize_log; echo X{MainMenuOverride{MH_Menu{Page_General{Row_Size{Opt_Medium{Marker{visible; echo 0}}Opt_Small{Marker{visible; echo 1}}}}}}}; mh_unlog"
+alias mh_size_medium "mh_size_clear; mh_rsize_clear"
+```
+
+The default option's marker shows from the defaults file. Choosing another option has to hide the default's marker as well as show its own.
+
+## Dropdown
+
+A dropdown is a radio group whose options sit in a popover.
+
+```
+"Dd_Font"
+{
+    "ControlName" "EditablePanel" ... "wide" "120" "tall" "20"
+    "Cur_Default"  { "ControlName" "CExLabel" "labelText" "Default"  "visible" "1" ... "mouseinputenabled" "0" }
+    "Cur_Mono"     { "ControlName" "CExLabel" "labelText" "Mono"     "visible" "0" ... }
+    "Arrow"        { "ControlName" "CExLabel" "labelText" "v" ... }
+    "Click"        { ...Click template, "command" "engine mh_open_dd_font; hud_reloadscheme" }
+}
+"Dd_Font_List"                         // a sibling with high zpos so it draws over later rows
+{
+    "ControlName" "EditablePanel" "visible" "0" "zpos" "50"
+    "pin_to_sibling" "Dd_Font" "pin_corner_to_sibling" "PIN_TOPLEFT" "pin_to_sibling_corner" "PIN_BOTTOMLEFT"
+    "Bg"        { "ControlName" "Panel" "wide" "f0" "tall" "f0" "paintbackground" "1" "bgcolor_override" "mh_Black" }
+    "Opt_Default" { "ControlName" "CExLabel" "labelText" "Default" "ypos" "0"  "tall" "20" "mouseinputenabled" "0" ... }
+    "Opt_Default_Click" { ...Click template, "ypos" "0", "tall" "20", "command" "engine mh_font_default; mh_popup_clear; hud_reloadscheme" }
+    "Opt_Mono"    { ... "ypos" "20" }
+    "Opt_Mono_Click" { ... "ypos" "20", "command" "engine mh_font_mono; mh_popup_clear; hud_reloadscheme" }
+}
+```
+
+```
+alias mh_open_dd_font "mh_popup_clear; mh_popup_log; echo X{MainMenuOverride{MH_Menu{Page_Fonts{Dd_Font_List{visible; echo 1}}}}}; mh_unlog"
+alias mh_font_mono    "mh_fontsel_clear; mh_fontsel_log; echo X{MainMenuOverride{MH_Menu{Page_Fonts{Dd_Font{Cur_Default{visible; echo 0}Cur_Mono{visible; echo 1}}}}}}; mh_unlog; ...apply the font..."
+```
+
+- The open list goes through the popup file, so opening any other popover closes it, and so does a restart.
+- Add a full-page Catch button behind the list (lower `zpos` than the list, higher than the page) to close it on an outside click. The list's "current value" row can also close it, as in jumphud's speedo slot menus.
+- Draw options as pinned chains (`pin_to_sibling` the previous option, `PIN_TOPLEFT` → `PIN_BOTTOMLEFT`) so adding one doesn't mean renumbering every `ypos`.
+
+## Sliders and text
+
+- `CCvarSlider` (`"cvar_name"`, `"minvalue"`, `"maxvalue"`) binds a slider to a cvar. Its range captions come from the min and max values. It's created by GameUI code, so test it on the main menu.
+- Text input to the HUD isn't possible with `#base` log, since a user can't type into a logged file. Offer fixed choices.
+
+## Saved state at startup
+
+The HUD's startup script (see `animations-and-scripts.md`) should:
+
+1. Create `tf/cfg/<hud>/` if it's missing (`base-log.md`).
+2. Define every alias.
+3. `exec` each saved state script (`exec myhud/mh_st_trails.txt`) so toggles start in the right direction.
+4. Clear transient files (popovers, open dropdowns).
+5. Run `hud_reloadscheme`.
+
+Logged `#base` files need nothing at startup. They're still on disk and get read when the HUD loads.
+
+## First run
+
+Run something once, ever, by checking whether a file exists:
+
+```
+alias mh_firstrun "exec mh_first_run"          // default: run the first-run script
+exec myhud/mh_firstrun_done.txt                // if it exists it contains "alias mh_firstrun", which overrides the line above
+mh_firstrun
+```
+
+At the end of `mh_first_run.cfg`: `con_logfile cfg/myhud/mh_firstrun_done.txt; echo alias; echo mh_firstrun; mh_unlog`. To show something again after an update, version the file name (`mh_welcome_270_done.txt`).
+
+## Folder-name warning
+
+Many logged pointers use `../../custom/myhud/...`, which only resolves if the HUD folder has exactly that name. Warn the user when it doesn't:
+
+```
+// resource/ui/mainmenuoverride.res
+"#base" "../../../../custom/myhud/resource/ui/mh_folder_ok.res"    // hides the warning; found only if the folder name is right
+"#base" "mh_folder_warning.res"                                     // shows a full-screen warning panel
+```
+
+`mh_folder_ok.res` sets the warning panel's `visible`, `wide` and `tall` to `0`. It's listed first, so it wins when it loads.

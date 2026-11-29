@@ -1,0 +1,141 @@
+# HUD basics
+
+## Folder layout
+
+```
+tf/custom/<hud>/
+  info.vdf                     "<hud>" { "ui_version" "3" }   (marks the folder as a HUD)
+  resource/
+    clientscheme.res           colors, fonts, borders for the in-game HUD and TF2 menus (restart to apply)
+    sourcescheme.res           same for engine dialogs: options, server browser, console (restart to apply)
+    chatscheme.res             chat box scheme (restart to apply)
+    chat_english.txt           localization overrides and new tokens (UTF-16LE with BOM)
+    gamemenu.res               main menu buttons (old-style, still read)
+    ui/*.res                   one file per panel: hudplayerhealth.res, mainmenuoverride.res, ...
+    ui/econ/*.res              store, loadout, item panels
+    optionssub*.res            GameUI options tabs
+  scripts/
+    hudlayout.res              placement of every HUD element; also overrides other elements by name
+    hudanimations_manifest.txt list of animation files (first definition of an event wins)
+    hudanimations_*.txt        animation events
+    mod_textures.txt           sprite icons for the HUD
+    kb_act.lst                 the Options > Keyboard action list
+  materials/
+    vgui/...                   images for ImagePanel ("image" is relative to materials/vgui/)
+    vgui/replay/thumbnails/... the usual home for custom HUD images
+  cfg/                         HUD scripts, run with exec; valve.rc here runs at startup
+  shaders/fxc/                 compiled screenspace shaders (.vcs)
+  sound/, particles/           optional overrides
+```
+
+The game merges every `tf/custom/*` folder over `tf/`. When two custom folders provide the same file, the one first in alphabetical order wins.
+
+Files a HUD writes at runtime go in `tf/cfg/<hud>/`, not in the HUD folder. That's the only place `sixense_write_bindings` can empty a file (see `base-log.md`).
+
+## KeyValues syntax
+
+```
+"RootName"                      // ignored when the file is #base'd
+{
+    "PanelName"
+    {
+        "ControlName"   "CExLabel"
+        "fieldName"     "PanelName"
+        "xpos"          "c-50"
+        "visible"       "1"   [$WIN32]   // conditional: $WIN32 $WINDOWS $OSX $LINUX $POSIX $X360
+        "visible"       "0"   [!$WIN32]
+    }
+}
+#base "other.res"              // must sit outside every block, normally at the top
+```
+
+- Quotes are optional around a token with no spaces or special characters. `{` and `}` end a token, so `a{b{c 1}}` parses.
+- Keys are case-insensitive.
+- `//` starts a comment.
+- When a key is repeated in one block, the first value counts (conditional lines that fail are skipped).
+- `#base` merges another file in (see `base-log.md` for priority and paths). `#include` is different: it doesn't merge, it appends the other file's root block after this one as a separate block, which most panels never read. Use `#base`.
+
+## Sizes, positions and scaling
+
+All values are in a 480-tall proportional space unless they use a prefix: `px = floor(value * screenHeight / 480)`. Width scales by the same factor, so wider screens just have more proportional units across (`f0` handles that).
+
+`xpos`/`ypos`:
+
+| Form | Meaning |
+|---|---|
+| `20` | 20 units from the parent's left/top |
+| `r20` | 20 units from the right/bottom edge (the panel's left/top edge sits there) |
+| `c-50` | 50 units left of the centre |
+| `cs-0.5` | centre plus a fraction of the panel's own size: `cs-0.5` centres the panel |
+| `rs1` | right edge minus 1 × own size: flush right. `rs1-5` adds a 5-unit gap |
+| `s0.5`, `p0.5` | fraction of own size / parent size |
+| `"100-23"`, `"254+5"` | `+`/`-` between terms (current TF2 only) |
+
+`wide`/`tall`:
+
+| Form | Meaning |
+|---|---|
+| `100` | 100 proportional units |
+| `f0` | full parent size; `f10` = full minus 10 |
+| `p0.5` | fraction of the parent |
+| `o1` | the other axis times 1 (square: `"tall" "40" "wide" "o1"`) |
+
+- `"proportionaltoparent" "1"` makes `f`, `p`, `r`, `c` use the parent's size instead of the screen. Almost every nested panel wants this.
+- `zpos` sets draw order among siblings (higher on top).
+- Pinning: `pin_to_sibling`, `pin_corner_to_sibling` (`PIN_TOPLEFT`, `PIN_TOPRIGHT`, `PIN_BOTTOMLEFT`, `PIN_BOTTOMRIGHT`, `PIN_CENTER_TOP`, `PIN_CENTER_RIGHT`, `PIN_CENTER_BOTTOM`, `PIN_CENTER_LEFT`) and `pin_to_sibling_corner`. Your corner goes on the sibling's corner, then xpos/ypos push the panel *away from the sibling's corner*: positive moves right/down from a right/bottom corner and left/up from a left/top one. A chain of pinned panels is the easiest way to build lists that keep their spacing.
+- `cl_hud_minmode 1` makes the game read `<key>_minmode` versions of keys where a file defines them (for example `xpos_minmode`).
+
+## Schemes
+
+`clientscheme.res` (in-game HUD, TF2 menus) and `sourcescheme.res` (engine dialogs) share one layout:
+
+```
+Scheme
+{
+    Colors          { "Name" "255 255 255 255" }
+    BaseSettings    { "Button.BgColor" "Name" ... }   // control defaults, by Control.Key
+    Fonts           { "FontName" { "1" { "name" "TF2 Build" "tall" "24" "weight" "500" "antialias" "1" "yres" "1 10000" } } }
+    Borders         { "BorderName" { ... } }
+    CustomFontFiles { "1" { "font" "resource/fonts/x.ttf" "name" "X" } }
+}
+```
+
+- Colors are `"R G B A"`. Everything else refers to them by name. **Named colors are the way to set a color through a logged file, since a logged value can't contain spaces.**
+- Font entries: `name` (the family name inside the font file, not the file name), `tall`, `weight`, `antialias`, `additive`, `outline`, `dropshadow`, `blur`, `scanlines`, `italic`, `underline`, `symbol`, `custom`, `yres "min max"` (picks the entry for the screen height), `range`. `tall` scales with screen height when the font is used proportionally.
+- `CustomFontFiles` loads `.ttf`/`.otf` files. On Linux, users may need to install the fonts system-wide.
+- Borders come in two kinds: line borders (`Left`/`Right`/`Top`/`Bottom` blocks of `"1" { "color" "Name" "offset" "0 0" }`, with `inset`, `backgroundtype`) and image borders (`bordertype "scalable_image"`, `image`, `src_corner_height/width`, `draw_corner_height/width`, `color`).
+- Scheme files need a game restart. A preview tool such as tf2-sourcescheme-preview helps with `sourcescheme.res`.
+- `#base` works in schemes too, so fonts and colors can be chosen by a logged file. They still only apply after a restart.
+
+## hudlayout.res
+
+`scripts/hudlayout.res` places HUD elements (`HudPlayerHealth`, `HudWeaponAmmo`, `CHudAccountPanel`, ...). Its blocks are matched to elements by name, and its keys override the element's own `.res` values, so it also works as a central place to override nested panels. It's reloaded by `hud_reloadscheme`.
+
+`MainMenuOverride` (the main menu) also takes overrides from hudlayout. Advanced HUDs use this to show and hide menu panels from logged files: a file `#base`d into hudlayout containing `X{MainMenuOverride{SomePanel{visible 1}}}` changes the main menu after `hud_reloadscheme`, without rewriting `mainmenuoverride.res`.
+
+## Strings
+
+- `"labelText" "#Token_Name"` looks the token up in the localization files. A HUD overrides or adds tokens in `resource/chat_english.txt` (UTF-16LE with BOM), shaped `"lang" { "Language" "English" "Tokens" { "mh_reset_text" "All your settings will be lost!" } }`.
+- Custom tokens are how a logged file sets text containing spaces: write `labelText #mh_reset_text` (no quotes needed).
+- Some engine dialogs ignore HUD overrides for some token groups (TF2 ignores a HUD's `ServerBrowser_*` and `Console_*`). Test in-game.
+- `%variable%` in a label is filled by the game's code (`%playername%`, `%ammo%`). Only names the element's code sets work.
+
+## Images
+
+- `ImagePanel` `"image"` is a path under `materials/vgui/` with no extension, to a `.vmt`. `../` reaches other folders: `"image" "../speedo/h_sol/d_l"`.
+- A typical UI image VMT:
+
+```
+"UnlitGeneric"
+{
+    "$basetexture" "vgui/replay/thumbnails/mh/logo"
+    "$translucent" "1"
+    "$vertexcolor" "1"
+    "$vertexalpha" "1"
+    "$no_fullbright" "1"
+    "$ignorez" "1"
+}
+```
+
+- HUD images usually live under `materials/vgui/replay/thumbnails/`. That folder is the usual convention for custom HUD materials. Keep to it unless the HUD already uses something else.
+- `.vtf` textures should be power-of-two sized. Compress with alpha (DXT5) or keep BGRA8888 for crisp UI.

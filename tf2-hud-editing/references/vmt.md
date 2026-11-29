@@ -1,0 +1,136 @@
+# VMTs: #base log, texture swaps and proxy maths
+
+A `.vmt` is a KeyValues file, so `#base` works in it exactly as in `.res` files: the file's own keys win, then bases top to bottom (see `base-log.md`). A HUD can override any game material by placing a VMT at the same path under `materials/`, and can make that material configurable by `#base`ing a logged file.
+
+## The configurable-material pattern
+
+```
+// materials/effects/stickytrail_red.vmt (overrides the game's material)
+// Linux fallback: uncomment one line if the menu option doesn't work for you
+// #base t/red.vmt
+#base ../../../cfg/myhud/mh_trail.txt      // logged pointer: empty = default
+#base stickytrail_red_def.vmt              // the full default material (a copy of the original)
+
+"UnlitGeneric"
+{}
+```
+
+- Keep the overriding file to `#base` lines plus an empty shader block. The shader name in that block is the one used, and the base files' root names are ignored.
+- The `_def.vmt` holds every key the material needs. Variant files only hold what changes:
+
+```
+// materials/effects/t/red.vmt
+"UnlitGeneric" { "$color" "{ 255 0 0 }" }
+```
+
+```
+alias mh_trail_clear "sixense_clear_bindings; sixense_write_bindings myhud/mh_trail.txt"
+alias mh_trail_log   "con_logfile cfg/myhud/mh_trail.txt"
+alias mh_trail_red   "mh_trail_clear; mh_trail_log; echo #base; echo ../../custom/myhud/materials/effects/t/red.vmt; mh_unlog"
+alias mh_trail_default "mh_trail_clear"
+```
+
+- Swap a **texture** the same way: the variant sets `$basetexture`.
+- Set a **scalar variable** inline, without a variant file: `echo x{; echo $enableRainbow; echo 1; echo }` writes a block whose `$enableRainbow` beats the default.
+- Set a **vector variable** (`"[1 0 0]"`, `"{255 0 0}"`) through a variant file and a pointer, since a logged value can't contain spaces.
+
+### Path depth in VMTs
+
+VMT `#base` paths don't count the same way as `.res` paths. jumphud's working VMTs use `../` × (folders between `materials/` and the file + 2) to reach `tf/`:
+
+| VMT | To reach `tf/cfg/myhud/x.txt` |
+|---|---|
+| `materials/effects/x.vmt` | `../../../cfg/myhud/x.txt` |
+| `materials/speedo/colors/x.vmt` | `../../../../cfg/myhud/x.txt` |
+| `materials/models/weapons/w_stickybomb/x.vmt` | `../../../../../cfg/myhud/x.txt` |
+
+jumphud's speedo `main.vmt` files, which are themselves `#base`d by another VMT, use one more `../` for some paths and still work. **When adding a VMT, copy the depth from a working VMT at the same depth in the HUD, then confirm in-game.** If a VMT option doesn't apply, try one `../` more or fewer before suspecting anything else.
+
+Paths in VMT chains grow with nesting just like `.res` chains. Keep names short (jumphud keeps all speedo logic in `materials/speedo/` for this).
+
+### Applying material changes
+
+- `mat_reloadmaterial <path under materials/ without .vmt>` reloads one material. Keep a script listing every configurable material (`cfg/mh_reloadmats.cfg`, one `mat_reloadmaterial` per line) and run it after any material option.
+- Some UI materials also refresh on `hud_reloadscheme`.
+- World and model materials:
+  - A map that packs its own copy of a texture overrides the HUD's version (check with `mat_texture_list 1`). After such a map, the HUD's material may need reloading again.
+  - Overridden tool textures (`tools/toolstrigger`, `toolsblack`) can break map compiles in Hammer for the user. Document this.
+  - Some world/model material options fail on Linux, cause unknown. Ship the commented-out `#base` lines shown above so Linux users can pick an option by hand.
+
+## Material proxies
+
+Proxies run code each frame the material is drawn and write the results into material variables. A HUD can use them to do arithmetic with player data and drive textures from it (jumphud's speedometers).
+
+```
+"UnlitGeneric"
+{
+    "$basetexture" "vgui/replay/thumbnails/mh/digits"
+    "$translucent" "1"
+    "$v"     "0"          // declare every variable you use
+    "$one"   "1"          // constants must be variables too
+    "$translate" "[0 0]"
+    "Proxies"
+    {
+        "PlayerSpeed" { "scale" "1"  "resultVar" "$v" }
+        "Divide"      { "srcVar1" "$v" "srcVar2" "$ten" "resultVar" "$tmp" }
+        "TextureTransform" { "translateVar" "$translate" "resultVar" "$basetexturetransform" }
+    }
+}
+```
+
+- Proxies run top to bottom, every frame the material renders. Variables keep their values between frames, so you can store previous values (`$prev_x`) and timers.
+- `srcVar*` and `resultVar` take a variable name, never a literal. Declare constants (`"$0" "0"`, `"$1" "1"`, `"$10" "10"`) in a shared constants file and `#base` it.
+- Index vector components with `$pos[0]`.
+- A material's variables are shared by everyone drawing it. To show several values (each digit of a number, left and right copies), make one material per instance: a tiny VMT that sets one variable (`$isLeft 1`) and `#base`s the shared logic.
+
+### Proxy reference (from `game/client/mathproxy.cpp`, `proxyplayer.cpp`, `matrixproxy.cpp`)
+
+| Proxy | Keys | Result |
+|---|---|---|
+| `Add`, `Subtract`, `Multiply`, `Divide` | `srcVar1`, `srcVar2`, `resultVar` | arithmetic |
+| `Equals` | `srcVar1`, `resultVar` | copy |
+| `Abs`, `Frac`, `Int` | `srcVar1`, `resultVar` | abs, fractional part, truncation |
+| `Clamp` | `srcVar1`, `min`, `max`, `resultVar` | clamp (min/max may be variables) |
+| `LessOrEqual` | `srcVar1`, `srcVar2`, `lessEqualVar`, `greaterVar`, `resultVar` | if src1 ≤ src2 then lessEqualVar else greaterVar: the only branch |
+| `SelectFirstIfNonZero` | `srcVar1`, `srcVar2`, `resultVar` | src1 if non-zero else src2 |
+| `WrapMinMax` | `srcVar1`, `minVal`, `maxVal`, `resultVar` | wrap into a range (use for modulo) |
+| `Exponential` | `srcVar1`, `minVal`, `maxVal`, `scale`, `offset`, `resultVar` | `scale * exp(src + offset)`, clamped |
+| `Sine` | `sineMin`, `sineMax`, `sinePeriod`, `timeOffset`, `resultVar` | oscillation over time |
+| `LinearRamp` | `rate`, `initialValue`, `resultVar` | grows with time |
+| `UniformNoise` | `minVal`, `maxVal`, `resultVar` | random each frame |
+| `GaussianNoise` | `mean`, `halfwidth`, `minVal`, `maxVal`, `resultVar` | random each frame |
+| `CurrentTime` | `resultVar` | seconds since the map started |
+| `PlayerSpeed` | `scale`, `resultVar` | local player's speed (u/s) |
+| `PlayerPosition` | `scale`, `resultVar` | local player's position (vector) |
+| `PlayerView`, `PlayerProximity` | `scale`, `resultVar` | how much the player faces / how far the player is from the entity drawing the material: models only, not UI |
+| `EntitySpeed`, `EntityRandom`, `PlayerTeamMatch` | `resultVar` | entity-bound; models only |
+| `TextureTransform` | `centerVar`, `scaleVar`, `rotateVar`, `translateVar`, `resultVar` (usually `$basetexturetransform`) | moves the texture |
+| `MatrixRotate` | `axisVar`, `angle`, `resultVar` | rotation matrix |
+| `TextureScroll` | `textureScrollVar`, `textureScrollRate`, `textureScrollAngle` | scroll over time |
+| `AnimatedTexture` | `animatedTextureVar`, `animatedTextureFrameNumVar`, `animatedTextureFrameRate` | play `.vtf` frames |
+| `ToggleTexture` | `toggleTextureVar`, `toggleTextureFrameNumVar`, `toggleShouldWrap` | set the frame from a variable |
+
+### Techniques
+
+- **if/else:** compute a 0/1 flag with `LessOrEqual` (`lessEqualVar "$1"`, `greaterVar "$0"`), then `Multiply` values by the flag and `Add` them up.
+- **Throttle updates:** `CurrentTime` minus `$oldtime`, compare against `1 / framerate` with `LessOrEqual`, and only change the shown value when it's due. This reduces flicker.
+- **Speed from position:** differentiate `PlayerPosition` over the `CurrentTime` delta, using `$pos[0]`, `$pos[1]`, `$pos[2]`. Horizontal speed is `sqrt(dx² + dy²) / dt`. Approximate the square root iteratively or use `Exponential` with a log identity.
+- **Digits:** put the glyphs 0–9 side by side in one strip texture. For each digit, take `Int(value / 10^n)`, then `WrapMinMax` 0–10, then multiply by the glyph width ÷ the texture width, and feed that to `TextureTransform`'s `translateVar`. A "blank" glyph position hides leading zeros. One material per digit position.
+- **Colors by range:** compute flags for each range and blend `$color` from `$colorMain`/`$colorGood`/... variables. Ranges and colors can be separate `#base`d files, so the menu can log each one independently.
+- **Rainbow:** add a small `UniformNoise` amount to each channel every frame, gated by an `$enableRainbow` flag that a logged file can set to 1.
+- **Precision:** `CurrentTime` keeps growing while a map runs, and float precision drops as it grows. Proxy timers get noisier on long-running maps (jumphud's known speedo flicker).
+
+### Showing proxy materials in the HUD
+
+- Display them with an `ImagePanel` (`"image" "../speedo/h_sol/d_l"`, relative to `materials/vgui/`) in a HUD element or in hudlayout.
+- Proxy materials only start working once loaded. Preload them from the main menu with offscreen image panels so the first frame in-game is right:
+
+```
+"MH_Preload"
+{
+    "ControlName" "EditablePanel" "wide" "0" "tall" "0" "visible" "1"
+    "p1" { "ControlName" "ImagePanel" "xpos" "9999" "visible" "1" "image" "../speedo/h_sol/d_l" }
+}
+```
+
+- `$ignorez 1`, `$translucent 1`, `$vertexcolor 1` and `$no_fullbright 1` are the usual flags for UI materials.

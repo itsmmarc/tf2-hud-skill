@@ -1,0 +1,26 @@
+# tf2-hud-skill
+
+A Claude skill for editing Team Fortress 2 HUDs, from `.res` basics to advanced `#base` log techniques (logged state files cleared with `sixense`, custom checkboxes, dropdowns, popovers and multi-page menus, VMT texture/variable swaps, material proxy maths, screenspace shaders).
+
+## Install
+
+- **claude.ai:** zip the `tf2-hud-editing/` folder and upload it under Settings > Capabilities > Skills.
+- **Claude Code:** copy `tf2-hud-editing/` into `~/.claude/skills/` (or a project's `.claude/skills/`).
+
+## Layout
+
+```
+tf2-hud-editing/
+  SKILL.md                       entry point: rules, reload table, which reference to read
+  references/
+    hud-basics.md                folders, KeyValues, positioning, schemes, hudlayout, strings, images
+    elements.md                  ControlName catalogue
+    properties.md                keys per control (lookup table)
+    base-log.md                  #base merge rules, paths, con_logfile + sixense technique
+    custom-controls.md           templates: pages, popovers, checkboxes, radios, dropdowns, first run
+    vmt.md                       VMT #base, texture/variable swaps, proxy reference and techniques
+    animations-and-scripts.md    hudanimations, input display, kb_act.lst, startup, shaders, mirror world
+    recipes.md                   end-to-end tasks and debugging checklists
+```
+
+Sources: Source SDK 2013 (`ValveSoftware/source-sdk-2013`), jumphud, and in-game testing.
