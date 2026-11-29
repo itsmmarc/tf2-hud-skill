@@ -13,7 +13,7 @@
 }
 ```
 
-**The first definition of an event wins.** Put overrides and logged files *before* the stock `hudanimations_tf.txt`. A logged file that redefines an event (or points to a variant) changes it. Empty means the next file's version.
+**The first definition of an event wins.** Put overrides and logged files _before_ the stock `hudanimations_tf.txt`. A logged file that redefines an event (or points to a variant) changes it. Empty means the next file's version.
 
 Syntax (`AnimationController.cpp`):
 
@@ -26,20 +26,20 @@ event HudHealthBonusPulse
 }
 ```
 
-| Command | Arguments |
-|---|---|
-| `Animate` | panel, variable, value, interpolator, start delay, duration |
-| `RunEvent` / `StopEvent` | event, delay |
-| `RunEventChild` | panel, event, delay (runs the event scoped to that child) |
-| `SetVisible` | panel, 0/1, delay |
-| `SetInputEnabled` | panel, 0/1, delay |
-| `StopAnimation` | panel, variable, delay |
-| `StopPanelAnimations` | panel, delay |
-| `SetFont` | panel, variable, font, delay |
-| `SetTexture` | panel, variable, texture, delay |
-| `SetString` | panel, variable, string, delay |
-| `PlaySound` | delay, sound |
-| `FireCommand` | delay, command: sent to the panel's `OnCommand`, not the console |
+| Command                  | Arguments                                                        |
+| ------------------------ | ---------------------------------------------------------------- |
+| `Animate`                | panel, variable, value, interpolator, start delay, duration      |
+| `RunEvent` / `StopEvent` | event, delay                                                     |
+| `RunEventChild`          | panel, event, delay (runs the event scoped to that child)        |
+| `SetVisible`             | panel, 0/1, delay                                                |
+| `SetInputEnabled`        | panel, 0/1, delay                                                |
+| `StopAnimation`          | panel, variable, delay                                           |
+| `StopPanelAnimations`    | panel, delay                                                     |
+| `SetFont`                | panel, variable, font, delay                                     |
+| `SetTexture`             | panel, variable, texture, delay                                  |
+| `SetString`              | panel, variable, string, delay                                   |
+| `PlaySound`              | delay, sound                                                     |
+| `FireCommand`            | delay, command: sent to the panel's `OnCommand`, not the console |
 
 - Interpolators: `Linear`, `Accel`, `Deaccel`, `Spline`, `Pulse <frequency>`, `Flicker <randomness>`, `Gain <bias>`, `Bias <bias>`, `Bounce`.
 - Variables: `xpos`, `ypos`, `wide`, `tall`, `Position "x y"`, `Size "w h"`, `FgColor`, `BgColor`, `Alpha`, plus any animation variable a panel declares (search the SDK for `CPanelAnimationVar` in its class).

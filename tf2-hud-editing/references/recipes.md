@@ -8,12 +8,12 @@ Example: "pipe timer position: off / center / left", default off.
    `resource/ui/custom/pipetimer/center.res`, `.../left.res`.
 2. **Hook.** If the target file still holds content, move it to `<name>_base.res` and turn the original into a wrapper of `#base` lines only. Add `#base "../../../../cfg/<hud>/<prefix>pt_pos.txt"` above the `_base.res` line (count `../` from that file's folder up to `tf/`).
 3. **Aliases** (in the option group's cfg, exec'd at startup):
-   ```
-   alias mh_pt_pos_clear  "sixense_clear_bindings; sixense_write_bindings myhud/mh_pt_pos.txt"
-   alias mh_pt_pos_log    "con_logfile cfg/myhud/mh_pt_pos.txt"
-   alias mh_pt_pos_off    "mh_pt_pos_clear"
-   alias mh_pt_pos_center "mh_pt_pos_clear; mh_pt_pos_log; echo #base; echo ../../custom/myhud/resource/ui/custom/pipetimer/center.res; mh_unlog"
-   ```
+      ```
+      alias mh_pt_pos_clear  "sixense_clear_bindings; sixense_write_bindings myhud/mh_pt_pos.txt"
+      alias mh_pt_pos_log    "con_logfile cfg/myhud/mh_pt_pos.txt"
+      alias mh_pt_pos_off    "mh_pt_pos_clear"
+      alias mh_pt_pos_center "mh_pt_pos_clear; mh_pt_pos_log; echo #base; echo ../../custom/myhud/resource/ui/custom/pipetimer/center.res; mh_unlog"
+      ```
 4. **Menu display.** Add a radio group or dropdown (`custom-controls.md`) with its own logged display file `#base`d into `scripts/hudlayout.res`, before the defaults file. Each option button runs `engine mh_pt_pos_center; mh_rpt_center; hud_reloadscheme`.
 5. **Presets and reset.** Add the new `_off` alias to the HUD's "reset everything" alias and to any preset alias.
 6. **Test in-game** (or ask the user to): pick each value, `hud_reloadscheme`, restart the game, and confirm the choice and the menu display both survived. Then delete `tf/cfg/<hud>/` and confirm the default comes back.
@@ -52,7 +52,7 @@ Check in this order:
 ## Add a font
 
 1. Add the file under `resource/fonts/` (or wherever the HUD keeps them) and list it in `CustomFontFiles`.
-2. Add a `Fonts` entry using the font's *family name* (open the file to check it), with `yres "1 10000"` and a `tall`.
+2. Add a `Fonts` entry using the font's _family name_ (open the file to check it), with `yres "1 10000"` and a `tall`.
 3. Restart the game. Scheme changes don't reload.
 4. For a font menu option, `#base` a logged file into `clientscheme.res` that points at a font-definition variant, and tell the user it applies after a restart.
 

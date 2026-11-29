@@ -61,28 +61,28 @@ All values are in a 480-tall proportional space unless they use a prefix: `px = 
 
 `xpos`/`ypos`:
 
-| Form | Meaning |
-|---|---|
-| `20` | 20 units from the parent's left/top |
-| `r20` | 20 units from the right/bottom edge (the panel's left/top edge sits there) |
-| `c-50` | 50 units left of the centre |
-| `cs-0.5` | centre plus a fraction of the panel's own size: `cs-0.5` centres the panel |
-| `rs1` | right edge minus 1 × own size: flush right. `rs1-5` adds a 5-unit gap |
-| `s0.5`, `p0.5` | fraction of own size / parent size |
-| `"100-23"`, `"254+5"` | `+`/`-` between terms (current TF2 only) |
+| Form                  | Meaning                                                                    |
+| --------------------- | -------------------------------------------------------------------------- |
+| `20`                  | 20 units from the parent's left/top                                        |
+| `r20`                 | 20 units from the right/bottom edge (the panel's left/top edge sits there) |
+| `c-50`                | 50 units left of the centre                                                |
+| `cs-0.5`              | centre plus a fraction of the panel's own size: `cs-0.5` centres the panel |
+| `rs1`                 | right edge minus 1 × own size: flush right. `rs1-5` adds a 5-unit gap      |
+| `s0.5`, `p0.5`        | fraction of own size / parent size                                         |
+| `"100-23"`, `"254+5"` | `+`/`-` between terms (current TF2 only)                                   |
 
 `wide`/`tall`:
 
-| Form | Meaning |
-|---|---|
-| `100` | 100 proportional units |
-| `f0` | full parent size; `f10` = full minus 10 |
-| `p0.5` | fraction of the parent |
-| `o1` | the other axis times 1 (square: `"tall" "40" "wide" "o1"`) |
+| Form   | Meaning                                                    |
+| ------ | ---------------------------------------------------------- |
+| `100`  | 100 proportional units                                     |
+| `f0`   | full parent size; `f10` = full minus 10                    |
+| `p0.5` | fraction of the parent                                     |
+| `o1`   | the other axis times 1 (square: `"tall" "40" "wide" "o1"`) |
 
 - `"proportionaltoparent" "1"` makes `f`, `p`, `r`, `c` use the parent's size instead of the screen. Almost every nested panel wants this.
 - `zpos` sets draw order among siblings (higher on top).
-- Pinning: `pin_to_sibling`, `pin_corner_to_sibling` (`PIN_TOPLEFT`, `PIN_TOPRIGHT`, `PIN_BOTTOMLEFT`, `PIN_BOTTOMRIGHT`, `PIN_CENTER_TOP`, `PIN_CENTER_RIGHT`, `PIN_CENTER_BOTTOM`, `PIN_CENTER_LEFT`) and `pin_to_sibling_corner`. Your corner goes on the sibling's corner, then xpos/ypos push the panel *away from the sibling's corner*: positive moves right/down from a right/bottom corner and left/up from a left/top one. A chain of pinned panels is the easiest way to build lists that keep their spacing.
+- Pinning: `pin_to_sibling`, `pin_corner_to_sibling` (`PIN_TOPLEFT`, `PIN_TOPRIGHT`, `PIN_BOTTOMLEFT`, `PIN_BOTTOMRIGHT`, `PIN_CENTER_TOP`, `PIN_CENTER_RIGHT`, `PIN_CENTER_BOTTOM`, `PIN_CENTER_LEFT`) and `pin_to_sibling_corner`. Your corner goes on the sibling's corner, then xpos/ypos push the panel _away from the sibling's corner_: positive moves right/down from a right/bottom corner and left/up from a left/top one. A chain of pinned panels is the easiest way to build lists that keep their spacing.
 - `cl_hud_minmode 1` makes the game read `<key>_minmode` versions of keys where a file defines them (for example `xpos_minmode`).
 
 ## Schemes

@@ -38,10 +38,10 @@ alias mh_trail_default "mh_trail_clear"
 
 VMT `#base` paths don't count the same way as `.res` paths. jumphud's working VMTs use `../` × (folders between `materials/` and the file + 2) to reach `tf/`:
 
-| VMT | To reach `tf/cfg/myhud/x.txt` |
-|---|---|
-| `materials/effects/x.vmt` | `../../../cfg/myhud/x.txt` |
-| `materials/speedo/colors/x.vmt` | `../../../../cfg/myhud/x.txt` |
+| VMT                                           | To reach `tf/cfg/myhud/x.txt`    |
+| --------------------------------------------- | -------------------------------- |
+| `materials/effects/x.vmt`                     | `../../../cfg/myhud/x.txt`       |
+| `materials/speedo/colors/x.vmt`               | `../../../../cfg/myhud/x.txt`    |
 | `materials/models/weapons/w_stickybomb/x.vmt` | `../../../../../cfg/myhud/x.txt` |
 
 jumphud's speedo `main.vmt` files, which are themselves `#base`d by another VMT, use one more `../` for some paths and still work. **When adding a VMT, copy the depth from a working VMT at the same depth in the HUD, then confirm in-game.** If a VMT option doesn't apply, try one `../` more or fewer before suspecting anything else.
@@ -53,9 +53,9 @@ Paths in VMT chains grow with nesting just like `.res` chains. Keep names short 
 - `mat_reloadmaterial <path under materials/ without .vmt>` reloads one material. Keep a script listing every configurable material (`cfg/mh_reloadmats.cfg`, one `mat_reloadmaterial` per line) and run it after any material option.
 - Some UI materials also refresh on `hud_reloadscheme`.
 - World and model materials:
-  - A map that packs its own copy of a texture overrides the HUD's version (check with `mat_texture_list 1`). After such a map, the HUD's material may need reloading again.
-  - Overridden tool textures (`tools/toolstrigger`, `toolsblack`) can break map compiles in Hammer for the user. Document this.
-  - Some world/model material options fail on Linux, cause unknown. Ship the commented-out `#base` lines shown above so Linux users can pick an option by hand.
+     - A map that packs its own copy of a texture overrides the HUD's version (check with `mat_texture_list 1`). After such a map, the HUD's material may need reloading again.
+     - Overridden tool textures (`tools/toolstrigger`, `toolsblack`) can break map compiles in Hammer for the user. Document this.
+     - Some world/model material options fail on Linux, cause unknown. Ship the commented-out `#base` lines shown above so Linux users can pick an option by hand.
 
 ## Material proxies
 
@@ -85,30 +85,30 @@ Proxies run code each frame the material is drawn and write the results into mat
 
 ### Proxy reference (from `game/client/mathproxy.cpp`, `proxyplayer.cpp`, `matrixproxy.cpp`)
 
-| Proxy | Keys | Result |
-|---|---|---|
-| `Add`, `Subtract`, `Multiply`, `Divide` | `srcVar1`, `srcVar2`, `resultVar` | arithmetic |
-| `Equals` | `srcVar1`, `resultVar` | copy |
-| `Abs`, `Frac`, `Int` | `srcVar1`, `resultVar` | abs, fractional part, truncation |
-| `Clamp` | `srcVar1`, `min`, `max`, `resultVar` | clamp (min/max may be variables) |
-| `LessOrEqual` | `srcVar1`, `srcVar2`, `lessEqualVar`, `greaterVar`, `resultVar` | if src1 ≤ src2 then lessEqualVar else greaterVar: the only branch |
-| `SelectFirstIfNonZero` | `srcVar1`, `srcVar2`, `resultVar` | src1 if non-zero else src2 |
-| `WrapMinMax` | `srcVar1`, `minVal`, `maxVal`, `resultVar` | wrap into a range (use for modulo) |
-| `Exponential` | `srcVar1`, `minVal`, `maxVal`, `scale`, `offset`, `resultVar` | `scale * exp(src + offset)`, clamped |
-| `Sine` | `sineMin`, `sineMax`, `sinePeriod`, `timeOffset`, `resultVar` | oscillation over time |
-| `LinearRamp` | `rate`, `initialValue`, `resultVar` | grows with time |
-| `UniformNoise` | `minVal`, `maxVal`, `resultVar` | random each frame |
-| `GaussianNoise` | `mean`, `halfwidth`, `minVal`, `maxVal`, `resultVar` | random each frame |
-| `CurrentTime` | `resultVar` | seconds since the map started |
-| `PlayerSpeed` | `scale`, `resultVar` | local player's speed (u/s) |
-| `PlayerPosition` | `scale`, `resultVar` | local player's position (vector) |
-| `PlayerView`, `PlayerProximity` | `scale`, `resultVar` | how much the player faces / how far the player is from the entity drawing the material: models only, not UI |
-| `EntitySpeed`, `EntityRandom`, `PlayerTeamMatch` | `resultVar` | entity-bound; models only |
-| `TextureTransform` | `centerVar`, `scaleVar`, `rotateVar`, `translateVar`, `resultVar` (usually `$basetexturetransform`) | moves the texture |
-| `MatrixRotate` | `axisVar`, `angle`, `resultVar` | rotation matrix |
-| `TextureScroll` | `textureScrollVar`, `textureScrollRate`, `textureScrollAngle` | scroll over time |
-| `AnimatedTexture` | `animatedTextureVar`, `animatedTextureFrameNumVar`, `animatedTextureFrameRate` | play `.vtf` frames |
-| `ToggleTexture` | `toggleTextureVar`, `toggleTextureFrameNumVar`, `toggleShouldWrap` | set the frame from a variable |
+| Proxy                                            | Keys                                                                                                | Result                                                                                                      |
+| ------------------------------------------------ | --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `Add`, `Subtract`, `Multiply`, `Divide`          | `srcVar1`, `srcVar2`, `resultVar`                                                                   | arithmetic                                                                                                  |
+| `Equals`                                         | `srcVar1`, `resultVar`                                                                              | copy                                                                                                        |
+| `Abs`, `Frac`, `Int`                             | `srcVar1`, `resultVar`                                                                              | abs, fractional part, truncation                                                                            |
+| `Clamp`                                          | `srcVar1`, `min`, `max`, `resultVar`                                                                | clamp (min/max may be variables)                                                                            |
+| `LessOrEqual`                                    | `srcVar1`, `srcVar2`, `lessEqualVar`, `greaterVar`, `resultVar`                                     | if src1 ≤ src2 then lessEqualVar else greaterVar: the only branch                                           |
+| `SelectFirstIfNonZero`                           | `srcVar1`, `srcVar2`, `resultVar`                                                                   | src1 if non-zero else src2                                                                                  |
+| `WrapMinMax`                                     | `srcVar1`, `minVal`, `maxVal`, `resultVar`                                                          | wrap into a range (use for modulo)                                                                          |
+| `Exponential`                                    | `srcVar1`, `minVal`, `maxVal`, `scale`, `offset`, `resultVar`                                       | `scale * exp(src + offset)`, clamped                                                                        |
+| `Sine`                                           | `sineMin`, `sineMax`, `sinePeriod`, `timeOffset`, `resultVar`                                       | oscillation over time                                                                                       |
+| `LinearRamp`                                     | `rate`, `initialValue`, `resultVar`                                                                 | grows with time                                                                                             |
+| `UniformNoise`                                   | `minVal`, `maxVal`, `resultVar`                                                                     | random each frame                                                                                           |
+| `GaussianNoise`                                  | `mean`, `halfwidth`, `minVal`, `maxVal`, `resultVar`                                                | random each frame                                                                                           |
+| `CurrentTime`                                    | `resultVar`                                                                                         | seconds since the map started                                                                               |
+| `PlayerSpeed`                                    | `scale`, `resultVar`                                                                                | local player's speed (u/s)                                                                                  |
+| `PlayerPosition`                                 | `scale`, `resultVar`                                                                                | local player's position (vector)                                                                            |
+| `PlayerView`, `PlayerProximity`                  | `scale`, `resultVar`                                                                                | how much the player faces / how far the player is from the entity drawing the material: models only, not UI |
+| `EntitySpeed`, `EntityRandom`, `PlayerTeamMatch` | `resultVar`                                                                                         | entity-bound; models only                                                                                   |
+| `TextureTransform`                               | `centerVar`, `scaleVar`, `rotateVar`, `translateVar`, `resultVar` (usually `$basetexturetransform`) | moves the texture                                                                                           |
+| `MatrixRotate`                                   | `axisVar`, `angle`, `resultVar`                                                                     | rotation matrix                                                                                             |
+| `TextureScroll`                                  | `textureScrollVar`, `textureScrollRate`, `textureScrollAngle`                                       | scroll over time                                                                                            |
+| `AnimatedTexture`                                | `animatedTextureVar`, `animatedTextureFrameNumVar`, `animatedTextureFrameRate`                      | play `.vtf` frames                                                                                          |
+| `ToggleTexture`                                  | `toggleTextureVar`, `toggleTextureFrameNumVar`, `toggleShouldWrap`                                  | set the frame from a variable                                                                               |
 
 ### Techniques
 

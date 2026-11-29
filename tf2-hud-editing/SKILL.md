@@ -1,6 +1,6 @@
 ---
 name: tf2-hud-editing
-description: Edit or build Team Fortress 2 HUDs, from basic .res layout and scheme edits to advanced tricks such as #base log state, in-game customization menus, VMT proxy maths and screenspace shaders.
+description: Edit or build Team Fortress 2 HUDs, from basic .res layout and scheme edits to advanced tricks such as \#base log state, in-game customization menus, VMT proxy maths and screenspace shaders.
 ---
 
 # TF2 HUD editing
@@ -11,28 +11,28 @@ A TF2 HUD is a folder in `tf/custom/<hud>/` that overrides the game's `resource/
 
 1. Find the HUD root: the folder with `info.vdf`. Paths below are relative to it unless they start with `tf/`.
 2. Find the HUD's **command prefix**. Every alias, logged file and localization token the HUD adds should start with one short, consistent string (for example `mh_`) so it never clashes with game commands or another mod. Reuse the existing prefix. For a new HUD, pick one and keep it.
-3. Read the file you're about to change *and the files it `#base`s*. A key may be set somewhere else in the chain.
+3. Read the file you're about to change _and the files it `#base`s_. A key may be set somewhere else in the chain.
 4. Check which mechanism a feature uses before you add to it. A setting can live in a static `.res`, a `#base`d file in `tf/cfg/<hud>/`, `scripts/hudlayout.res`, an animation, or a VMT.
 
 ## Which reference to read
 
-| Task | Read |
-|---|---|
-| Folder layout, file types, schemes, hudlayout, sizes and positions, fonts, colors, strings | `references/hud-basics.md` |
-| Which `ControlName` to use and what it's for | `references/elements.md` |
-| Which keys a control accepts | `references/properties.md` |
-| `#base` rules, writing files from the console with `con_logfile`, clearing them with `sixense` | `references/base-log.md` |
-| Checkboxes, radio groups, dropdowns, popovers, confirm dialogs, multi-page menus, saved state | `references/custom-controls.md` (copy-paste templates) |
-| Swapping VMT textures and variables, material proxy maths, preloading | `references/vmt.md` |
-| `hudanimations`, input display, `kb_act.lst`, startup scripts, shaders, mirror world | `references/animations-and-scripts.md` |
-| Adding a whole option end to end, debugging a `#base` that won't apply | `references/recipes.md` |
+| Task                                                                                           | Read                                                   |
+| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| Folder layout, file types, schemes, hudlayout, sizes and positions, fonts, colors, strings     | `references/hud-basics.md`                             |
+| Which `ControlName` to use and what it's for                                                   | `references/elements.md`                               |
+| Which keys a control accepts                                                                   | `references/properties.md`                             |
+| `#base` rules, writing files from the console with `con_logfile`, clearing them with `sixense` | `references/base-log.md`                               |
+| Checkboxes, radio groups, dropdowns, popovers, confirm dialogs, multi-page menus, saved state  | `references/custom-controls.md` (copy-paste templates) |
+| Swapping VMT textures and variables, material proxy maths, preloading                          | `references/vmt.md`                                    |
+| `hudanimations`, input display, `kb_act.lst`, startup scripts, shaders, mirror world           | `references/animations-and-scripts.md`                 |
+| Adding a whole option end to end, debugging a `#base` that won't apply                         | `references/recipes.md`                                |
 
 Load only the reference you need. `properties.md` is a lookup table, so search it for the control or key instead of reading all of it.
 
 ## Rules that apply everywhere
 
-- **`#base` priority:** the file's own keys come first, then each `#base` line from top to bottom. The first value found wins. So a file with options is a *wrapper* holding only `#base` lines: logged files first, the real `_base.res` content last.
-- A missing or empty `#base` file is skipped silently, so design every option so that *an empty file means the default*.
+- **`#base` priority:** the file's own keys come first, then each `#base` line from top to bottom. The first value found wins. So a file with options is a _wrapper_ holding only `#base` lines: logged files first, the real `_base.res` content last.
+- A missing or empty `#base` file is skipped silently, so design every option so that _an empty file means the default_.
 - **`#base` paths are relative to the folder of the file that holds the `#base` line.** Count `../` up to `tf/` (for example `resource/ui/x.res` → `../../../../cfg/<hud>/x.txt`). VMTs differ; see `vmt.md`. Keep folder and file names short: nested `#base` paths get joined together, and long ones break silently.
 - **Root names in a `#base`d file are ignored.** Only the keys inside the root block merge.
 - **Console limits when writing files:** quotes can't nest inside an alias, so values can't contain spaces. `;` ends a command and `//` starts a comment. `echo` may write words out of order, so echo one word per `echo`. Use named scheme colors and localization tokens (`#mh_some_text` in `resource/chat_english.txt`) wherever you'd otherwise need a space.
@@ -42,13 +42,13 @@ Load only the reference you need. `properties.md` is a lookup table, so search i
 
 ## Reloading
 
-| Change | Apply with |
-|---|---|
-| Most `.res`, `hudlayout.res`, animations, `#base`d state files | `hud_reloadscheme` |
-| Menus that don't fully refresh (main menu, dialogs) | `hud_reloadscheme; toggle mat_aaquality` (a full reload, as if the resolution changed) |
-| A VMT | `mat_reloadmaterial <path under materials/, no extension>`. Some VMT edits also apply on `hud_reloadscheme`. |
-| `clientscheme.res`, `sourcescheme.res`, `chatscheme.res` (fonts, colors, borders) | Restart the game |
-| `info.vdf`, new files in a HUD that was already loaded, `valve.rc` | Restart the game |
+| Change                                                                            | Apply with                                                                                                   |
+| --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Most `.res`, `hudlayout.res`, animations, `#base`d state files                    | `hud_reloadscheme`                                                                                           |
+| Menus that don't fully refresh (main menu, dialogs)                               | `hud_reloadscheme; toggle mat_aaquality` (a full reload, as if the resolution changed)                       |
+| A VMT                                                                             | `mat_reloadmaterial <path under materials/, no extension>`. Some VMT edits also apply on `hud_reloadscheme`. |
+| `clientscheme.res`, `sourcescheme.res`, `chatscheme.res` (fonts, colors, borders) | Restart the game                                                                                             |
+| `info.vdf`, new files in a HUD that was already loaded, `valve.rc`                | Restart the game                                                                                             |
 
 ## Writing style for HUD files
 
