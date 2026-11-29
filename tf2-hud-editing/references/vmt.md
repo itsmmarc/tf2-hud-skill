@@ -113,7 +113,14 @@ Proxies run code each frame the material is drawn and write the results into mat
 ### Techniques
 
 - **if/else:** compute a 0/1 flag with `LessOrEqual` (`lessEqualVar "$1"`, `greaterVar "$0"`), then `Multiply` values by the flag and `Add` them up.
-- **Throttle updates:** `CurrentTime` minus `$oldtime`, compare against `1 / framerate` with `LessOrEqual`, and only change the shown value when it's due. This reduces flicker.
+- **Throttle updates:** proxies run every rendered frame, so a value that's recomputed each frame flickers. Pick a fixed update rate instead: `$framerate` is a constant the HUD author declares (for example `"$framerate" "24"` in a `const/framerate.vmt` that the logic `#base`s), not the game's FPS. Each frame:
+  1. `Divide` `$1` by `$framerate` → `$interval` (seconds between updates).
+  2. `CurrentTime` → `$time`. `Subtract` `$oldtime` → `$elapsed`.
+  3. `LessOrEqual` `$interval` vs `$elapsed` → a 0/1 `$update` flag.
+  4. Only when `$update` is 1, copy the new value into the shown value and set `$oldtime` to `$time` (multiply by the flag, or `SelectFirstIfNonZero`).
+  5. Reset `$oldtime` to 0 when it's greater than `$time` (a new map restarts `CurrentTime`).
+
+  Making `$framerate` its own `#base`d file lets a menu option change the update rate with a logged pointer.
 - **Speed from position:** differentiate `PlayerPosition` over the `CurrentTime` delta, using `$pos[0]`, `$pos[1]`, `$pos[2]`. Horizontal speed is `sqrt(dx² + dy²) / dt`. Approximate the square root iteratively or use `Exponential` with a log identity.
 - **Digits:** put the glyphs 0–9 side by side in one strip texture. For each digit, take `Int(value / 10^n)`, then `WrapMinMax` 0–10, then multiply by the glyph width ÷ the texture width, and feed that to `TextureTransform`'s `translateVar`. A "blank" glyph position hides leading zeros. One material per digit position.
 - **Colors by range:** compute flags for each range and blend `$color` from `$colorMain`/`$colorGood`/... variables. Ranges and colors can be separate `#base`d files, so the menu can log each one independently.
