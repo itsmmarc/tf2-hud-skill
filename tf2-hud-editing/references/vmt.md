@@ -36,7 +36,7 @@ alias mh_trail_default "mh_trail_clear"
 
 ### Path depth in VMTs
 
-VMT `#base` paths don't count the same way as `.res` paths. jumphud's working VMTs use `../` × (folders between `materials/` and the file + 2) to reach `tf/`:
+VMT `#base` paths don't count the same way as `.res` paths. Working VMTs in a tested HUD (jumphud) use `../` × (folders between `materials/` and the file + 2) to reach `tf/`:
 
 | VMT                                           | To reach `tf/cfg/myhud/x.txt`    |
 | --------------------------------------------- | -------------------------------- |
@@ -44,9 +44,9 @@ VMT `#base` paths don't count the same way as `.res` paths. jumphud's working VM
 | `materials/speedo/colors/x.vmt`               | `../../../../cfg/myhud/x.txt`    |
 | `materials/models/weapons/w_stickybomb/x.vmt` | `../../../../../cfg/myhud/x.txt` |
 
-jumphud's speedo `main.vmt` files, which are themselves `#base`d by another VMT, use one more `../` for some paths and still work. **When adding a VMT, copy the depth from a working VMT at the same depth in the HUD, then confirm in-game.** If a VMT option doesn't apply, try one `../` more or fewer before suspecting anything else.
+In that HUD, speedo `main.vmt` files, which are themselves `#base`d by another VMT, use one more `../` for some paths and still work. **When adding a VMT, copy the depth from a working VMT at the same depth in the HUD, then confirm in-game.** If a VMT option doesn't apply, try one `../` more or fewer before suspecting anything else.
 
-Paths in VMT chains grow with nesting just like `.res` chains. Keep names short (jumphud keeps all speedo logic in `materials/speedo/` for this).
+Paths in VMT chains grow with nesting just like `.res` chains. Keep names short and keep proxy logic in a shallow folder (for example `materials/speedo/`) rather than deep beside the textures.
 
 ### Applying material changes
 
@@ -59,7 +59,7 @@ Paths in VMT chains grow with nesting just like `.res` chains. Keep names short 
 
 ## Material proxies
 
-Proxies run code each frame the material is drawn and write the results into material variables. A HUD can use them to do arithmetic with player data and drive textures from it (jumphud's speedometers).
+Proxies run code each frame the material is drawn and write the results into material variables. A HUD can use them to do arithmetic with player data and drive textures from it, such as speedometers.
 
 ```
 "UnlitGeneric"
@@ -117,7 +117,7 @@ Proxies run code each frame the material is drawn and write the results into mat
 - **Speed from position:** differentiate `PlayerPosition` over the `CurrentTime` delta, using `$pos[0]`, `$pos[1]`, `$pos[2]`. Horizontal speed is `sqrt(dx² + dy²) / dt`. Approximate the square root iteratively or use `Exponential` with a log identity.
 - **Digits:** put the glyphs 0–9 side by side in one strip texture. For each digit, take `Int(value / 10^n)`, then `WrapMinMax` 0–10, then multiply by the glyph width ÷ the texture width, and feed that to `TextureTransform`'s `translateVar`. A "blank" glyph position hides leading zeros. One material per digit position.
 - **Colors by range:** compute flags for each range and blend `$color` from `$colorMain`/`$colorGood`/... variables. Ranges and colors can be separate `#base`d files, so the menu can log each one independently.
-- **Precision:** `CurrentTime` keeps growing while a map runs, and float precision drops as it grows. Proxy timers get noisier on long-running maps (jumphud's known speedo flicker).
+- **Precision:** `CurrentTime` keeps growing while a map runs, and float precision drops as it grows. Proxy timers get noisier on long-running maps, which shows up as flicker in proxy-driven displays.
 
 ### Showing proxy materials in the HUD
 

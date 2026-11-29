@@ -35,7 +35,7 @@ The code below calls the HUD's command prefix `mh_` and its folder `myhud`. Use 
      | `tf/cfg/myhud/x.txt` (a logged file pointing back into the HUD) | `../../custom/myhud/resource/ui/x.res` |
 
 - **Nested bases join their paths together.** A logged file `#base`d from `resource/ui/x.res` that `#base`s a HUD file is loaded as `resource/ui/../../../../cfg/myhud/x.txt`, and its own `#base` is appended to that. Each level makes the string longer.
-- **The joined path is capped at 512 characters, and the operating system's own limit is about 260 on Windows. A path over either limit fails silently.** Keep folder and file names short, keep `#base` chains shallow, and keep files that `#base` each other close together. (jumphud keeps its speedo logic in `materials/speedo/` rather than beside the textures for this reason.) If an option works for some users and not others, a long install path is a likely cause.
+- **The joined path is capped at 512 characters, and the operating system's own limit is about 260 on Windows. A path over either limit fails silently.** Keep folder and file names short, keep `#base` chains shallow, and keep files that `#base` each other close together. If an option works for some users and not others, a long install path is a likely cause.
 - VMTs count differently. See `vmt.md`.
 - A path that goes up to `custom/` and back down by name (`../../../../custom/myhud/...`) only resolves if the HUD folder has exactly that name. This can be used as a folder-name check (see `custom-controls.md`).
 
@@ -70,10 +70,10 @@ A button runs it: `"Command" "engine mh_ammo_center; hud_reloadscheme"`.
 | `sixense_clear_bindings; sixense_write_bindings <path>` | `tf/cfg/`           | Leaves the file completely empty. **Only works on files under `tf/cfg/`.** That's why every logged file lives in `tf/cfg/<hud>/`. |
 | `con_logfile <path>`                                    | `tf/`               | Appends all console output to the file until logging changes. Always write it as `cfg/<hud>/...`.                                 |
 | `echo <text>`                                           |                     | Prints text, so it's written to the log.                                                                                          |
-| `con_logfile console.log`                               |                     | Moves logging back to the default file (jumphud's `console_unlog`).                                                               |
+| `con_logfile console.log`                               |                     | Moves logging back to the default file.                                                               |
 | `exec <hud>/<file>.txt`                                 | `tf/cfg/`           | Runs a logged file as a script. Any extension works. A missing file prints an error and does nothing.                             |
 
-Neither `con_logfile` nor `sixense` creates folders. Create `tf/cfg/<hud>/` on first run. jumphud does it with the demo-support recorder, which creates its output folder:
+Neither `con_logfile` nor `sixense` creates folders. Create `tf/cfg/<hud>/` on first run with the demo-support recorder, which creates its output folder:
 
 ```
 alias mh_mkdir "host_writeconfig mh_cfg_backup.cfg full; ds_dir cfg/myhud; ds_log 0; ds_record; ds_stop; exec mh_cfg_backup.cfg"
@@ -84,7 +84,7 @@ alias mh_mkdir "host_writeconfig mh_cfg_backup.cfg full; ds_dir cfg/myhud; ds_lo
 ### Rules for what you echo
 
 - **Clear, log, echo, unlog, with nothing else in between.** Everything printed while logging goes into the file: errors, other commands' output, `hud_reloadscheme` messages. Run reloads _after_ `mh_unlog`.
-- **Echo one word per `echo`.** `echo` doesn't always write words in the right order. Braces end a KeyValues token, so they can stay attached: `echo X{Panel{visible; echo 1}}`. (jumphud's older aliases echo whole lines. New code should split them.)
+- **Echo one word per `echo`.** `echo` doesn't always write words in the right order. Braces end a KeyValues token, so they can stay attached: `echo X{Panel{visible; echo 1}}`.
 - **No spaces inside a value.** An alias is already in quotes and quotes can't nest, so `labelText "Two words"` is impossible. Instead:
      - Text: define a token in `resource/chat_english.txt` (`"mh_reset_warning" "All your settings will be lost!"`) and echo `labelText; echo #mh_reset_warning`.
      - Colors: echo a scheme color _name_ (`fgcolor_override; echo mh_Red`), not `"255 0 0 255"`.
@@ -108,6 +108,6 @@ For each logged setting, use one file `tf/cfg/<hud>/<prefix><setting>.txt`, with
 
 ## Known problems
 
-- Some `#base` log options fail on some systems, Linux especially, and the cause isn't fully known. Path length is the main suspect (see above). jumphud ships a Linux guide that has users uncomment the line by hand.
+- Some `#base` log options fail on some systems, Linux especially, and the cause isn't fully known. Path length is the main suspect (see above). Ship commented-out `#base` lines and a short Linux guide so users can pick an option by hand (see `vmt.md`).
 - Logged files only change what's loaded _after_ they're written. Apply them with a reload (see SKILL.md, "Reloading").
 - If the user deletes `tf/cfg/<hud>/`, every option falls back to its default (empty or missing file). That makes deleting the folder the reset path for a broken config.
