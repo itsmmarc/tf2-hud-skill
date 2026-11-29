@@ -50,8 +50,11 @@ Paths in VMT chains grow with nesting just like `.res` chains. Keep names short 
 
 ### Applying material changes
 
-- `mat_reloadmaterial <path under materials/ without .vmt>` reloads one material. Keep a script listing every configurable material (`cfg/mh_reloadmats.cfg`, one `mat_reloadmaterial` per line) and run it after any material option.
-- Some UI materials also refresh on `hud_reloadscheme`.
+- `mat_reloadmaterial <path under materials/ without .vmt>` reloads one material, and `mat_reloadallmaterials` reloads all of them. **Both need `sv_cheats 1`.**
+  - On the main menu there's no server, so the button can turn cheats on first: `"command" "engine sv_cheats 1; exec mh_reloadmats"`.
+  - In-game they only work on servers with `sv_cheats 1` (jump servers usually are). Elsewhere, material options apply on the next game launch, so tell the user that.
+  - Keep a script listing every configurable material (`cfg/mh_reloadmats.cfg`, one `mat_reloadmaterial` per line) and run it after any material option.
+- `hud_reloadscheme` doesn't reload materials. In the SDK it rereads `.res` files, animations and `mod_textures.txt`, and its HUD-texture refresh calls `DrawSetTextureFile` with force-reload off. A VMT edit that seems to apply on `hud_reloadscheme` is one that changes *which* material a panel shows (a `.res` pointer to a different VMT). A change *inside* an already-loaded VMT needs `mat_reloadmaterial` or a restart.
 - World and model materials:
      - A map that packs its own copy of a texture overrides the HUD's version (check with `mat_texture_list 1`). After such a map, the HUD's material may need reloading again.
      - Overridden tool textures (`tools/toolstrigger`, `toolsblack`) can break map compiles in Hammer for the user. Document this.

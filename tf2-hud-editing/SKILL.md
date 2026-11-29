@@ -46,7 +46,7 @@ Load only the reference you need. `properties.md` is a lookup table, so search i
 | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | Most `.res`, `hudlayout.res`, animations, `#base`d state files                    | `hud_reloadscheme`                                                                                           |
 | Menus that don't fully refresh (main menu, dialogs)                               | `hud_reloadscheme; toggle mat_aaquality` (a full reload, as if the resolution changed)                       |
-| A VMT                                                                             | `mat_reloadmaterial <path under materials/, no extension>`. Some VMT edits also apply on `hud_reloadscheme`. |
+| A VMT                                                                             | `mat_reloadmaterial <path under materials/, no extension>` (needs `sv_cheats 1`; see `vmt.md`). `hud_reloadscheme` doesn't reload material contents. |
 | `clientscheme.res`, `sourcescheme.res`, `chatscheme.res` (fonts, colors, borders) | Restart the game                                                                                             |
 | `info.vdf`, new files in a HUD that was already loaded, `valve.rc`                | Restart the game                                                                                             |
 
