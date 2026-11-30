@@ -67,12 +67,12 @@ Proxies run code each frame the material is drawn and write the results into mat
     "$basetexture" "vgui/replay/thumbnails/mh/digits"
     "$translucent" "1"
     "$v"     "0"          // declare every variable you use
-    "$ten"   "10"         // srcVar* can't take literals, so constants are variables
+    "$10"   "10"         // srcVar* can't take literals, so constants are variables
     "$translate" "[0 0]"
     "Proxies"
     {
         "PlayerSpeed" { "scale" "1"  "resultVar" "$v" }
-        "Divide"      { "srcVar1" "$v" "srcVar2" "$ten" "resultVar" "$tmp" }
+        "Divide"      { "srcVar1" "$v" "srcVar2" "$10" "resultVar" "$tmp" }
         "TextureTransform" { "translateVar" "$translate" "resultVar" "$basetexturetransform" }
     }
 }
