@@ -115,9 +115,12 @@ Scheme
 
 ## Strings
 
-- `"labelText" "#Token_Name"` looks the token up in the localization files. A HUD overrides or adds tokens in `resource/chat_english.txt` (UTF-16LE with BOM), shaped `"lang" { "Language" "English" "Tokens" { "mh_reset_text" "All your settings will be lost!" } }`.
+- `"labelText" "#Token_Name"` looks the token up in the localization files. A HUD overrides or adds tokens in `resource/chat_english.txt` (UTF-16LE with BOM, no `#` in the token names), shaped `"lang" { "Language" "English" "Tokens" { "mh_reset_text" "All your settings will be lost!" } }`.
 - Custom tokens are how a logged file sets text containing spaces: write `labelText #mh_reset_text` (no quotes needed).
-- Some engine dialogs ignore HUD overrides for some token groups (TF2 ignores a HUD's `ServerBrowser_*` and `Console_*`). Test in-game.
+- **This includes stock text from other files**, such as `tf/resource/tf_english.txt` and `gameui_english.txt`. Some of these files are in `hl2/resource/` instead of `tf/resource/`. For example, `"GameUI_Haptics_TabTitle" "Falcon"` is in `hl2/resource/gameui_english.txt`.
+- `GameUI_*`, `PropertyDialog_*`, `Valve_*` and `TF_*` overrides work. TF2 ignores a HUD's `ServerBrowser_*` and `Console_*` (both user-tested; see [tf2-sourcescheme-preview](https://github.com/itsmmarc/tf2-sourcescheme-preview)). The cause isn't known, and it doesn't depend on the source file: `PropertyDialog_*` and `Console_Submit` are both in `vgui_english`. Test other groups in-game.
+- **Keep the stock strings from `hl2/resource/chat_english.txt`.** In the SDK, `hud_basechat.cpp` loads `resource/chat_%language%.txt` without the option to include other copies, so the HUD's file replaces it. Each language has its own file (`chat_german.txt`, ...).
+- Restart the game after changing this file.
 - `%variable%` in a label is filled by the game's code (`%playername%`, `%ammo%`). Only names the element's code sets work.
 
 ## Images

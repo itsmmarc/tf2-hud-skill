@@ -77,16 +77,16 @@ Keys each control reads in `ApplySettings` (Source SDK 2013: `src/vgui2/vgui_con
 | Key                                                                                                         | Value                                                                                   |
 | ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | `image_default`, `image_armed`, `image_selected`                                                            | _Image_                                                                                 |
-| `image_drawcolor`, `image_armedcolor`, `image_depressedcolor`, `image_selectedcolor`, `image_disabledcolor` | _Color_                                                                                 |
+| `image_drawcolor`, `image_armedcolor`, `image_depressedcolor`, `image_selectedcolor`, `image_disabledcolor` | RGBA only (`255 255 255 255`). In the SDK, scheme color names are ignored. |
 | `SubImage`                                                                                                  | block: an `ImagePanel` definition for the image (position, size, `image`, `scaleImage`) |
 
 ## CheckButton [ToggleButton → Button] / CvarToggleCheckButton
 
 | Key               | Value                                                                                                                                                | Notes                                 |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
-| `smallcheckimage` | 0/1                                                                                                                                                  |                                       |
+| `smallcheckimage` | 0/1 | 1 draws the box and check mark with `MarlettSmall` instead of `Marlett`. Stock `SourceScheme` doesn't have `MarlettSmall`, and on an options page with this set to 1, neither appeared (user-tested). Leave it out of engine dialogs; that fix hasn't been tested in-game. |
 | `cvar_name`       | cvar                                                                                                                                                 | CvarToggleCheckButton                 |
-| `cvar_value`      | value                                                                                                                                                | optional: checked means cvar == value |
+| `cvar_value`      | 0/1 | CvarToggleCheckButton. In the SDK, it only sets a starting state, which the cvar's real value then replaces. It doesn't choose which value counts as checked. |
 | scheme            | `CheckButton.TextColor`, `.BgColor`, `.Border1`, `.Border2`, `.Check`, `.SelectedTextColor`, `.DisabledFgColor`, `.DisabledBgColor`, `.ArmedBgColor` |                                       |
 
 ## RadioButton [ToggleButton]
@@ -134,7 +134,7 @@ Keys each control reads in `ApplySettings` (Source SDK 2013: `src/vgui2/vgui_con
 
 | Class                                     | Keys                                                                                                                                                                                                                       |
 | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `BitmapImagePanel`                        | `image`, `imagecolor`, `imageAlignment`, `preserveAspectRatio`, `filtered`                                                                                                                                                 |
+| `CBitmapImagePanel`                       | `image`, `imagecolor`, `imageAlignment`, `preserveAspectRatio`, `filtered`                                                                                                                                                 |
 | `AnimatingImagePanel`                     | `image` (base name), `frames`, `anim_framerate`, `scaleImage`                                                                                                                                                              |
 | `CircularProgressBar`                     | `fg_image`, `bg_image`                                                                                                                                                                                                     |
 | `RotatingProgressBar`                     | `image`, `start_degrees`, `end_degrees`, `approach_speed`, `rot_origin_x_percent`, `rot_origin_y_percent`, `rotating_x`, `rotating_y`, `rotating_wide`, `rotating_tall`                                                    |

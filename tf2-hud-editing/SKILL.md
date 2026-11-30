@@ -28,7 +28,7 @@ A TF2 HUD is a folder in `tf/custom/<hud>/` that overrides the game's `resource/
 | Where custom textures go, `sv_pure`                                                            | `references/hud-basics.md` ("Images")                  |
 | Speedos: speed maths, digit textures and layouts (0-9, 0-99, 0-3500), colors by range          | `references/speedos.md`                                |
 | `hudanimations`, input display, `kb_act.lst`, startup scripts, shaders, mirror world           | `references/animations-and-scripts.md`                 |
-| Adding a whole option end to end, moving textures, debugging a `#base` that won't apply        | `references/recipes.md`                                |
+| Adding a whole option or an options window tab, moving textures, debugging a `#base` that won't apply | `references/recipes.md`                                |
 
 Load only the reference you need. `properties.md` is a lookup table, so search it for the control or key instead of reading all of it.
 
@@ -52,6 +52,7 @@ Load only the reference you need. `properties.md` is a lookup table, so search i
 | Menus that don't fully refresh (main menu, dialogs)                               | `hud_reloadscheme; toggle mat_aaquality` (a full reload, as if the resolution changed)                       |
 | A VMT                                                                             | `mat_reloadmaterial <path under materials/, no extension>` (needs `sv_cheats 1`; see `vmt.md`). `hud_reloadscheme` restarts proxies, so changed variable starting values apply. |
 | `clientscheme.res`, `sourcescheme.res`, `chatscheme.res` (fonts, colors, borders) | Restart the game                                                                                             |
+| Options pages (`resource/optionssub*.res`) and their `#base`d files, `chat_english.txt` | Restart the game |
 | `info.vdf`, new files in a HUD that was already loaded, `valve.rc`                | Restart the game                                                                                             |
 
 **What the two reloads do** (`game/client/clientmode_shared.cpp`, `game_controls/baseviewport.cpp`, `tf/vgui/tf_viewport.cpp`):

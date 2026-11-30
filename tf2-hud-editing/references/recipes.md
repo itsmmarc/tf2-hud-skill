@@ -24,6 +24,19 @@ Example: "pipe timer position: off / center / left", default off.
 2. Add a nav button and a `mh_go_<page>` alias that writes the page file (`custom-controls.md`, "Multi-page layout").
 3. If a page has tabs or sub-pages, give them their own logged file so switching tabs doesn't close the page.
 
+## Add a tab to the options window
+
+TF2 has an unused options page for haptic devices. A HUD can turn it into its own tab (user-tested).
+
+1. **Show the tab.** Run `hap_HasDevice 1` from a startup script. The default is `0` and the cvar isn't archived, so set it on every launch, before the options window is first opened. It's `FCVAR_USERINFO`, so it's sent to servers. In the SDK, gameplay code checks for a real device instead of this cvar.
+2. **Replace the page** with `resource/optionssubhaptics.res`. Keep new panels inside the stock area (about 490 x 310).
+3. **Hide the stock controls.** Code creates these 29, so keep a block for each with `visible 0`, `enabled 0` and an off-screen position. If one is missing, it can appear on the page: `ForceMasterPreLabel`, `ForceMasterSlider`, `ForceRecoilPreLabel`, `ForceRecoilSlider`, `ForceDamagePreLabel`, `ForceDamageSlider`, `ForceMovementPreLabel`, `ForceMovementSlider`, `PlayerBoxPreLabel`, `PlayerScalePreLabel`, `PlayerBoxScaleSlider`, `PlayerBoxVisual`, `PlayerStiffnessPreLabel`, `PlayerStiffnessSlider`, `PlayerTurnPreLabel`, `PlayerTurnSlider`, `PlayerAimPreLabel`, `PlayerAimSlider`, `VehicleBoxPreLabel`, `VehicleScalePreLabel`, `VehicleBoxScaleSlider`, `VehicleBoxVisual`, `VehicleStiffnessPreLabel`, `VehicleStiffnessSlider`, `VehicleTurnPreLabel`, `VehicleTurnSlider`, `VehicleAimPreLabel`, `VehicleAimSlider`, `Defaults`.
+4. **Only use plain vgui controls.** `GameUI.dll` creates the page, so `CEx*` and other `client.dll` controls can't be used. See `elements.md`. The page uses `SourceScheme`, so check that it has any fonts, colors or borders you use.
+5. **Don't rely on console commands.** The right `actionsignallevel` isn't known, and one that's too high crashes the game. `url https://...` is safe in the SDK because `Button` handles it itself. `CvarToggleCheckButton` (with `"command" "ApplyChanges"`) and `CCvarSlider` change cvars without console commands.
+6. **Load saved state with `#base`.** This works after a restart (user-tested). Make `optionssubhaptics.res` a wrapper with only `#base "../../../cfg/<hud>/<file>.txt"`, then the `_base.res`. Write the file from a main menu button, because this page can't safely run aliases.
+7. **Rename the tab.** Set `GameUI_Haptics_TabTitle` (stock: "Falcon") in `resource/chat_english.txt` (`hud-basics.md`, "Strings").
+8. **Restart the game to see changes.** `GameUI.dll` has its own `.res` cache, which `hud_reloadscheme` doesn't clear. Updating the page without a restart hasn't been tested.
+
 ## A #base or logged option doesn't apply
 
 Check in this order:
@@ -33,7 +46,7 @@ Check in this order:
 3. **Is it too long?** Long install paths and deep chains can exceed the path limit. Shorten names or flatten the chain.
 4. **Is it outranked?** The file's own keys and earlier `#base` lines beat it. A logged file must come before the defaults it overrides.
 5. **Do names match exactly?** Every block name in the logged file must match the target's case exactly (`SafeMode` ≠ `safemode`), and the nesting must match the real hierarchy.
-6. **Was it reloaded?** `hud_reloadscheme`; menus may need `toggle mat_aaquality`; VMTs `mat_reloadmaterial`; schemes a restart.
+6. **Was it reloaded?** `hud_reloadscheme`; menus may need `toggle mat_aaquality`; VMTs `mat_reloadmaterial`; schemes and options pages a restart.
 7. `developer 1` shows `KeyValues::ParseIncludedKeys: Couldn't load included keyvalue file <path>` for a base that wasn't found, with the joined path.
 
 ## A button does nothing

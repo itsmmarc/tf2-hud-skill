@@ -157,10 +157,12 @@ If the setting is a cvar, use the built-in control and skip the rest:
 
 ```
 "Check" { "ControlName" "CvarToggleCheckButton" "fieldName" "Check" "cvar_name" "r_drawviewmodel"
-          "labelText" "" "wide" "22" "tall" "22" "smallcheckimage" "0" "button_activation_type" "1" "mouseinputenabled" "0" }
+          "labelText" "" "wide" "22" "tall" "22" "command" "ApplyChanges" }
 ```
 
-(Put a Click button over the row with `"command" "engine toggle r_drawviewmodel"` so the whole row is clickable. The checkbox reads the cvar when the menu redraws.)
+In the SDK, the checkbox receives its own `ApplyChanges` command, which sets the cvar to 0 or 1. This works in the options window without pressing **Apply** (user-tested). It should also work on the main menu, but that hasn't been tested. The parent gets the command too, so a stock page may apply its own settings. The checkbox also follows the cvar if something else changes it.
+
+To make the whole row clickable on the main menu, remove `command`, add `"mouseinputenabled" "0"`, and put a Click button over the row with `"command" "engine toggle r_drawviewmodel"`. Use this if clicking also needs to run other commands or aliases.
 
 For a HUD option, draw the tick yourself and log it:
 
@@ -269,7 +271,7 @@ mh_firstrun
 
 At the end of `mh_first_run.cfg`: `sixense_clear_bindings; sixense_write_bindings myhud/mh_firstrun_done.txt; con_logfile cfg/myhud/mh_firstrun_done.txt; echo mh_skip_firstrun; mh_unlog`.
 
-**Log only that one word.** `echo alias; echo mh_firstrun` writes two lines, so `exec` runs `mh_firstrun` instead of turning it off. It then runs on every launch, and each run adds another copy to the file (1, 3, then 7 copies after three launches, user-tested). If a HUD shipped with that bug, use a new file name so the old file is ignored.
+**Log only that one word.** `echo alias; echo mh_firstrun` writes two lines, so `exec` runs `mh_firstrun` instead of turning it off. It then runs on every launch, and each run adds another copy to the file (7 copies seen in-game). If a HUD shipped with that bug, use a new file name so the old file is ignored. With the one-word version, later launches skip the first-run script: after several restarts, the files it writes still had their original timestamps.
 
 To show something again after an update, version the file name (`mh_welcome_270_done.txt`).
 
