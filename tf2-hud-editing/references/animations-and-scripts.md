@@ -126,4 +126,4 @@ Preloading gets custom images past `sv_pure`. A server's pure rules apply to fil
 
 Draw every such image once, invisibly, on the main menu: an `EditablePanel` of `ImagePanel`s at `xpos 9999`, `#base`d into `mainmenuoverride.res`. List each material the HUD uses outside `replay/thumbnails`. A material that's never drawn on the menu isn't covered.
 
-A material reloaded later while connected (`mat_reloadmaterial`, or after a map that packs the same file) is probably checked again, so test reload buttons on a pure server (unverified).
+A material reloaded later while connected (`mat_reloadmaterial`, `toggle mat_antialias`, which reloads all materials according to TF2-Hud-Reference, or a map that packs the same file) is probably checked again, so test reload buttons on a pure server (unverified).
