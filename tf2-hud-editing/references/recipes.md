@@ -41,7 +41,7 @@ TF2 has an unused options page for haptic devices. A HUD can turn it into its ow
 
 Check in this order:
 
-1. **Was it written?** Open `tf/cfg/<hud>/<file>.txt`. It's empty → the alias didn't log (check `con_logfile` path starts with `cfg/`, that `tf/cfg/<hud>/` exists, and that nothing ran `mh_unlog` early). Extra lines → something printed while logging; move reloads and other commands after the unlog. Words out of order → split into one `echo` per word.
+1. **Was it written?** Open `tf/cfg/<hud>/<file>.txt`. It's empty → the alias didn't log (check `con_logfile` path starts with `cfg/`, that `tf/cfg/<hud>/` exists, and that nothing ran `mh_unlog` early). Extra lines → something printed while logging; move reloads and other commands after the unlog. Words or braces out of order → use one `echo` per word and opening brace (`echo X{Panel{` is four words; see `base-log.md`).
 2. **Is the path right?** Count `../` from the folder of the file with the `#base` line up to `tf/`. In a logged file, count from `tf/cfg/<hud>/` (`../../custom/<hud>/...`). VMT depth differs (`vmt.md`). Check the HUD folder name matches the one in the path.
 3. **Is it too long?** Long install paths and deep chains can exceed the path limit. Shorten names or flatten the chain.
 4. **Is it outranked?** The file's own keys and earlier `#base` lines beat it. A logged file must come before the defaults it overrides.
@@ -83,5 +83,5 @@ Check in this order:
 ## Add a color option
 
 1. Give the element a named color (`fgcolor_override "mh_PipeColor"`).
-2. Define the default in the scheme. Set `fgcolor_override` in the `_base.res` file, not in the wrapper (see `base-log.md`). Each choice is a variant file setting that panel's color to another existing scheme color name, so no restart is needed: `X{Panel{fgcolor_override; echo mh_Red}}`.
+2. Define the default in the scheme. Set `fgcolor_override` in the `_base.res` file, not in the wrapper (see `base-log.md`). Each choice is a variant file setting that panel's color to another existing scheme color name, so no restart is needed: `X { Panel { fgcolor_override mh_Red } }`.
 3. For materials, use a VMT variant with `$color` (`vmt.md`).

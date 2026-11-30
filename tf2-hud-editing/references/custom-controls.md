@@ -115,10 +115,10 @@ One file holds the open page. Each page is an `EditablePanel` hidden by default.
 
 ```
 alias mh_go_home   "mh_page_clear"     // empty file = defaults = home page
-alias mh_go_colors "mh_page_clear; mh_page_log; echo X{MainMenuOverride{MH_Menu{Page_Home{visible; echo 0}Page_Colors{visible; echo 1}}}}; mh_unlog"
+alias mh_go_colors "mh_page_clear; mh_page_log; echo X; echo {; echo MainMenuOverride; echo {; echo MH_Menu; echo {; echo Page_Home; echo {; echo visible; echo 0; echo }; echo Page_Colors; echo {; echo visible; echo 1; echo }}}}; mh_unlog"
 ```
 
-Nav button: `"command" "engine mh_go_colors; mh_popup_clear; hud_reloadscheme"`. Closing popovers on page change keeps state clean. Highlight the current tab the same way: add `Tab_Colors_Active{visible; echo 1}` to the same echo.
+Nav button: `"command" "engine mh_go_colors; mh_popup_clear; hud_reloadscheme"`. Closing popovers on page change keeps state clean. Highlight the current tab the same way: add `echo Tab_Colors_Active; echo {; echo visible; echo 1; echo };` just before `echo Page_Colors`.
 
 Because the page file isn't cleared at startup, the menu reopens on the last page. Clear it at startup if you'd rather it didn't.
 
@@ -146,7 +146,7 @@ One dialog serves every confirmation. The alias that opens it picks the message 
 
 ```
 // resource/chat_english.txt Tokens: "mh_msg_reset" "All your HUD settings will be lost!"
-alias mh_ask_reset "mh_popup_clear; mh_popup_log; echo X{MainMenuOverride{MH_Menu{Popup_Confirm{visible; echo 1; echo Message{labelText; echo #mh_msg_reset; echo }Confirm_Reset{visible; echo 1}}}}}; mh_unlog"
+alias mh_ask_reset "mh_popup_clear; mh_popup_log; echo X; echo {; echo MainMenuOverride; echo {; echo MH_Menu; echo {; echo Popup_Confirm; echo {; echo visible; echo 1; echo Message; echo {; echo labelText; echo #mh_msg_reset; echo }; echo Confirm_Reset; echo {; echo visible; echo 1; echo }}}}}; mh_unlog"
 ```
 
 An info panel ("?" button) is the same thing without confirm buttons.
@@ -179,12 +179,14 @@ alias mh_chk_trails_log   "con_logfile cfg/myhud/mh_chk_trails.txt"
 alias mh_st_trails_clear  "sixense_clear_bindings; sixense_write_bindings myhud/mh_st_trails.txt"
 alias mh_st_trails_log    "con_logfile cfg/myhud/mh_st_trails.txt"
 
+alias mh_chk_trails_off "mh_chk_trails_clear; mh_chk_trails_log; echo X; echo {; echo MainMenuOverride; echo {; echo MH_Menu; echo {; echo Page_Visuals; echo {; echo Row_Trails; echo {; echo Tick; echo {; echo visible; echo 0; echo }}}}}}; mh_unlog"   // hides the tick
+
 // what the next click does. The state script stores one of these names (one word, so it's safe to exec)
 alias mh_trails_set_on  "alias mh_trails_toggle mh_trails_off"    // it's on, so the next click turns it off
 alias mh_trails_set_off "alias mh_trails_toggle mh_trails_on"
 
 alias mh_trails_on  "mh_trails_clear; mh_chk_trails_clear; mh_st_trails_clear; mh_st_trails_log; echo mh_trails_set_on; mh_unlog; mh_trails_set_on"
-alias mh_trails_off "mh_trails_clear; mh_trails_log; echo #base; echo ../../custom/myhud/materials/effects/t/off.vmt; mh_unlog; mh_chk_trails_clear; mh_chk_trails_log; echo X{MainMenuOverride{MH_Menu{Page_Visuals{Row_Trails{Tick{visible; echo 0}}}}}}; mh_unlog; mh_st_trails_clear; mh_st_trails_log; echo mh_trails_set_off; mh_unlog; mh_trails_set_off"
+alias mh_trails_off "mh_trails_clear; mh_trails_log; echo #base; echo ../../custom/myhud/materials/effects/t/off.vmt; mh_unlog; mh_chk_trails_off; mh_st_trails_clear; mh_st_trails_log; echo mh_trails_set_off; mh_unlog; mh_trails_set_off"
 
 mh_trails_set_on                                  // default state is on
 exec myhud/mh_st_trails.txt                         // at startup: restores the saved toggle direction
@@ -203,7 +205,8 @@ Several options, one chosen. One file shows the selected marker, a second applie
 ```
 // panels: Row_Size > Opt_Small { Marker visible 0, Click }, Opt_Medium { Marker, Click }, Opt_Large { Marker, Click }
 // defaults: Opt_Medium > Marker visible 1   (medium is the default, so the empty file means medium)
-alias mh_size_small  "mh_size_clear; mh_size_log; echo #base; echo ../../custom/myhud/resource/ui/custom/size/small.res; mh_unlog; mh_rsize_clear; mh_rsize_log; echo X{MainMenuOverride{MH_Menu{Page_General{Row_Size{Opt_Medium{Marker{visible; echo 0}}Opt_Small{Marker{visible; echo 1}}}}}}}; mh_unlog"
+alias mh_size_small  "mh_size_clear; mh_size_log; echo #base; echo ../../custom/myhud/resource/ui/custom/size/small.res; mh_unlog; mh_rsize_small"
+alias mh_rsize_small "mh_rsize_clear; mh_rsize_log; echo X; echo {; echo MainMenuOverride; echo {; echo MH_Menu; echo {; echo Page_General; echo {; echo Row_Size; echo {; echo Opt_Medium; echo {; echo Marker; echo {; echo visible; echo 0; echo }}; echo Opt_Small; echo {; echo Marker; echo {; echo visible; echo 1; echo }}}}}}}; mh_unlog"
 alias mh_size_medium "mh_size_clear; mh_rsize_clear"
 ```
 
@@ -235,8 +238,8 @@ A dropdown is a radio group whose options sit in a popover.
 ```
 
 ```
-alias mh_open_dd_font "mh_popup_clear; mh_popup_log; echo X{MainMenuOverride{MH_Menu{Page_Fonts{Dd_Font_List{visible; echo 1}}}}}; mh_unlog"
-alias mh_font_mono    "mh_fontsel_clear; mh_fontsel_log; echo X{MainMenuOverride{MH_Menu{Page_Fonts{Dd_Font{Cur_Default{visible; echo 0}Cur_Mono{visible; echo 1}}}}}}; mh_unlog; ...apply the font..."
+alias mh_open_dd_font "mh_popup_clear; mh_popup_log; echo X; echo {; echo MainMenuOverride; echo {; echo MH_Menu; echo {; echo Page_Fonts; echo {; echo Dd_Font_List; echo {; echo visible; echo 1; echo }}}}}; mh_unlog"
+alias mh_font_mono    "mh_fontsel_clear; mh_fontsel_log; echo X; echo {; echo MainMenuOverride; echo {; echo MH_Menu; echo {; echo Page_Fonts; echo {; echo Dd_Font; echo {; echo Cur_Default; echo {; echo visible; echo 0; echo }; echo Cur_Mono; echo {; echo visible; echo 1; echo }}}}}}; mh_unlog; ...apply the font..."
 ```
 
 - The open list goes through the popup file, so opening any other popover closes it, and so does a restart.
