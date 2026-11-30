@@ -105,7 +105,7 @@ A popover is a hidden panel with a high `zpos`, opened through the shared popup 
     "Box"     { "ControlName" "EditablePanel" "xpos" "cs-0.5" "ypos" "cs-0.5" "wide" "200" "tall" "90" "zpos" "1" ... }
     "Message" { "ControlName" "CExLabel" "labelText" "" "zpos" "2" "wrap" "1" ... }
     "Confirm_Reset"   { ...Click template, "visible" "0", "command" "engine mh_reset_all; mh_popup_clear; hud_reloadscheme" }
-    "Confirm_Restart" { ...Click template, "visible" "0", "command" "engine mh_popup_clear; gameui_allowescape; mat_queue_mode -1; gamemenucommand RestartWithNewLanguage"   // jumphud's way to restart the game }
+    "Confirm_Restart" { ...Click template, "visible" "0", "command" "engine mh_popup_clear; gameui_allowescape; mat_queue_mode -1; gamemenucommand RestartWithNewLanguage"   // restarts the game }
     "Cancel"  { ...Click template, "command" "engine mh_popup_clear; hud_reloadscheme" }
 }
 ```
@@ -200,7 +200,7 @@ alias mh_font_mono    "mh_fontsel_clear; mh_fontsel_log; echo X{MainMenuOverride
 ```
 
 - The open list goes through the popup file, so opening any other popover closes it, and so does a restart.
-- Add a full-page Catch button behind the list (lower `zpos` than the list, higher than the page) to close it on an outside click. The list's "current value" row can also close it, as in jumphud's speedo slot menus.
+- Add a full-page Catch button behind the list (lower `zpos` than the list, higher than the page) to close it on an outside click. The list's "current value" row can also close it.
 - Draw options as pinned chains (`pin_to_sibling` the previous option, `PIN_TOPLEFT` → `PIN_BOTTOMLEFT`) so adding one doesn't mean renumbering every `ypos`.
 
 ## Sliders and text
