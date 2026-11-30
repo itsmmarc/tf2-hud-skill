@@ -49,6 +49,16 @@ Check in this order:
 2. Keep every `fieldName` the code expects. Panels the code creates can be moved, recolored or hidden, but not removed or renamed.
 3. Place the element itself in `scripts/hudlayout.res`. Its internals go in its own `.res`.
 
+## Move textures to another folder
+
+1. **Choose the destination.** Use the HUD's own subfolder in a folder that's exempt from `sv_pure` (`hud-basics.md`, "Images"), and keep the folder structure below it. If the user only names the shared folder (such as `vgui/logos/`), suggest a HUD subfolder before moving anything. Check that the new paths aren't already used in the HUD, loose in `tf/materials/`, in other `tf/custom/` folders, or in VPKs (including the game's).
+2. **Find every reference first.** Search all the HUD's VMTs, not just the ones next to the textures, plus any files that log or `#base` texture paths. Ignore case, and match both `/` and `\`, with or without `.vtf`. Check every texture key (`$basetexture`, `$detail`, `$normalmap`, ...), including those in fallback blocks. Check scripts that generate textures for output paths too.
+3. **Move only the `.vtf` files**, unless the user wants the VMTs moved too. Moving a VMT can break `image` paths in `.res` files, `mod_textures.txt`, `mat_reloadmaterial` lines, logged paths, and relative `#base` paths both in that VMT and pointing to it.
+4. **Keep stock overrides working.** A `.vtf` that overrides a stock texture only does so at its original path. If you move it, also override the stock VMTs that use it so they point to the new path (`animations-and-scripts.md`, "Custom textures and sv_pure").
+5. **Update the texture paths**, and leave paths that point to VMTs alone.
+6. **Check the result.** Every updated path should match a `.vtf` that exists, and the only references left to the old folder should be to files that are still there.
+7. **Restart the game** and test (or ask the user to), including on a `sv_pure` server if the HUD needs to work there.
+
 ## Add a font
 
 1. Add the file under `resource/fonts/` (or wherever the HUD keeps them) and list it in `CustomFontFiles`.
