@@ -137,9 +137,10 @@ Scheme
 }
 ```
 
-- Put HUD images under `materials/vgui/replay/thumbnails/` so they still load on `sv_pure` servers (Valve's official casual servers use `sv_pure`):
-  - `sv_pure 1` and `2` load `pure_server_full.txt`, which marks all of `materials\...` as `trusted_source`. Files there must come from Valve's signed VPKs, so a HUD's own `.vmt`/`.vtf` files are refused.
+- Put HUD textures (`.vtf`) under `materials/vgui/replay/thumbnails/` or `materials/vgui/logos/` so they still load on `sv_pure` servers (Valve's official casual servers use `sv_pure`):
+  - `sv_pure 1` and `2` load `pure_server_full.txt`, which marks all of `materials\...` as `trusted_source`. Textures there must come from Valve's signed VPKs, so a HUD's own `.vtf` files are refused.
   - The engine adds two exceptions of its own that a server whitelist can't take away: `materials/vgui/replay/thumbnails/...` (replay screenshots) and `materials/vgui/logos/...` (sprays). Both patterns are in the engine binary, in the whitelist's `...` syntax (`bin/engine` strings). The public whitelist files don't list them.
-  - Anything else under `materials/` (digit textures, menu art, `materials/hud/...` overrides) falls back to the stock file or shows as missing on those servers.
-  - Point `ImagePanel` `image` keys at `replay/thumbnails/<hud>/...` (relative to `materials/vgui/`). A HUD folder name in the path keeps them from clashing with another mod.
+  - Only the `.vtf` has to be in an exempt folder. A `.vmt` anywhere under `materials/` works on casual servers as long as its `$basetexture` points into one (user-tested for both folders). A `.vtf` anywhere else draws as the pink-and-black missing texture.
+  - `vgui/logos/` is 11 characters shorter, which helps with path limits, but it's also where sprays go. Keep the HUD's files in their own subfolder (`vgui/logos/mh/`).
+  - A HUD folder name in the texture path (`replay/thumbnails/<hud>/...`) keeps it from clashing with another mod.
 - `.vtf` textures should be power-of-two sized. Compress with alpha (DXT5) or keep BGRA8888 for crisp UI.
