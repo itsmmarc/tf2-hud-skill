@@ -136,15 +136,7 @@ Proxies run code each frame the material is drawn and write the results into mat
   5. Reset `$oldtime` to 0 when it's greater than `$time` (a new map restarts `CurrentTime`).
 
   Making `$framerate` its own `#base`d file lets a menu option change the update rate with a logged pointer.
-- **Speed from position:** differentiate `PlayerPosition` over the `CurrentTime` delta, using `$pos[0]`, `$pos[1]`, `$pos[2]`. Horizontal speed is `sqrt(dx² + dy²) / dt`. Approximate the square root iteratively or use `Exponential` with a log identity.
-- **Digits:** the digit texture is an *animated* VTF with one frame per number, and the logic picks the number by writing `$frame`. A 4-digit speedo uses two materials side by side, each drawing two digits:
-  - Frames 0–99 draw `0`–`99`, frames 100–109 draw `00`–`09` (with the leading zero), and frame 110 is blank. Glyphs are centred in each frame.
-  - The left material shows `Int(value / 100)`, or the blank frame when the value is under 100. The right one shows `value` mod 100, plus 100 when the value is over 99 and that part is under 10, so `105` reads `1` `05`.
-  - When the number has an odd digit count, shift each half sideways by half a glyph so the whole number stays centred: `TextureTransform` with `translate[0] = offset × $width / $totalWidth`, where `$width` is the glyph width and `$totalWidth` the frame width, both in pixels.
-  - One VMT per half, each setting a flag for the shared logic (see above).
-  - **Make the texture with the Speedo Digit Generator, https://magick.mmarc.net/.** Upload a font and pick the type (`0-9`, `0-99` or `0-3500`), font size, padding and frame resolution. Its zip holds the finished animated VTF (`generated-speedo-digits.vtf`: DXT5, no mipmaps, 111 frames of 256 × 64 for `0-9` by default) and `max-char-width.txt`, the widest glyph in pixels, which is your `$width`. Rename the VTF, drop it in the HUD's texture folder (one under `vgui/replay/thumbnails/` to pass sv_pure) and point the digit VMT's `$basetexture` at it. Use [the latest jumphud](https://github.com/itsmmarc/jumphud) as a reference for 0-99 vtfs, [jumphud 2.5.2](https://github.com/itsmmarc/jumphud/tree/v2.5.2-Pre-Release) for reference for 0-9 vtfs, and [jumphud 2.2.4](https://github.com/itsmmarc/jumphud/commit/e2a3fe7122d9067f32cedcb1f1d07c8221ce2072) for 0-3500 vtfs. Strongly suggest using 0-99 speedos as they're the best balance between file size and ingame performance.
-  - When a menu lets the user switch fonts, log a width file alongside the texture pointer, since `$width` differs between fonts.
-- **Colors by range:** compute flags for each range and blend `$color` from `$colorMain`/`$colorGood`/... variables. Ranges and colors can be separate `#base`d files, so the menu can log each one independently.
+- **Speedos** (speed maths, digits, colors by range): see `speedos.md`.
 - **Precision:** `CurrentTime` keeps growing while a map runs, and float precision drops as it grows. Proxy timers get noisier on long-running maps, which shows up as flicker in proxy-driven displays.
 
 ### Showing proxy materials in the HUD

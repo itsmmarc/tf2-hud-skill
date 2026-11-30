@@ -25,6 +25,7 @@ A TF2 HUD is a folder in `tf/custom/<hud>/` that overrides the game's `resource/
 | `#base` rules, writing files from the console with `con_logfile`, clearing them with `sixense` | `references/base-log.md`                               |
 | Checkboxes, radio groups, dropdowns, popovers, confirm dialogs, multi-page menus, saved state  | `references/custom-controls.md` (copy-paste templates) |
 | Swapping VMT textures and variables, material proxy maths, preloading                          | `references/vmt.md`                                    |
+| Speedos: speed maths, digit textures and layouts (0-9, 0-99, 0-3500), colors by range          | `references/speedos.md`                                |
 | `hudanimations`, input display, `kb_act.lst`, startup scripts, shaders, mirror world           | `references/animations-and-scripts.md`                 |
 | Adding a whole option end to end, debugging a `#base` that won't apply                         | `references/recipes.md`                                |
 
