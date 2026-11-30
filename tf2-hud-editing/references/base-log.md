@@ -84,7 +84,10 @@ alias mh_mkdir "host_writeconfig mh_cfg_backup.cfg full; ds_dir cfg/myhud; ds_lo
 ### Rules for what you echo
 
 - **Clear, log, echo, unlog, with nothing else in between.** Everything printed while logging goes into the file: errors, other commands' output, `hud_reloadscheme` messages. Run reloads _after_ `mh_unlog`.
-- **Echo one word per `echo`.** `echo` doesn't always write words in the right order. Braces end a KeyValues token, so they can stay attached: `echo X{Panel{visible; echo 1}}`.
+- **Echo one word or opening brace per `echo`.** The game can write the words of one `echo` in the wrong order, which corrupts the file.
+     - **Braces are separate words, even without spaces.** The console splits commands at `{ } ( ) ' :` (`CCommand`, `tier1/convar.cpp`), so `echo X{Panel{visible` has five words. In-game, an `echo` like this wrote `X { MainMenuOverride SavelocContainer { {` instead of `X { MainMenuOverride { SavelocContainer {`. It doesn't happen every time, so one good result doesn't prove it's safe.
+     - Write `echo X; echo {; echo Panel; echo {; echo visible; echo 1; echo }}`. Closing braces can share an `echo` (`echo }}`) because they're identical, so their order doesn't matter. Don't put anything else in that `echo`.
+- **Keep each command under 511 characters.** The game skips longer ones (`COMMAND_MAX_LENGTH`, `tier1/convar.h`). An alias definition is one command, including its name and everything in quotes. Separate `echo`s add up quickly, so move part of a long alias into a helper alias, or use a `#base` pointer.
 - **Each `echo` writes its own line.** That's fine for KeyValues, but `exec` runs each line as a separate command. `echo alias; echo mh_x; echo mh_y` doesn't write `alias mh_x mh_y`. When the file is `exec`d, it lists every alias, then *runs* `mh_x` and `mh_y`. In a file you'll `exec`, log only one-word commands: define an alias that does the work, and log its name.
 - **No spaces inside a value.** An alias is already in quotes and quotes can't nest, so `labelText "Two words"` is impossible. Instead:
      - Text: define a token in `resource/chat_english.txt` (`"mh_reset_warning" "All your settings will be lost!"`) and echo `labelText; echo #mh_reset_warning`.
@@ -98,7 +101,7 @@ alias mh_mkdir "host_writeconfig mh_cfg_backup.cfg full; ds_dir cfg/myhud; ds_lo
 | Payload              | Echo                                                   | Use for                                                                                                                                                                 |
 | -------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Pointer**          | `echo #base; echo ../../custom/myhud/path/variant.res` | Swapping between whole prepared variants (layouts, color sets, VMTs). The variant files live in the HUD and can hold anything, spaces included. Most robust; prefer it. |
-| **Inline KeyValues** | `echo X{MainMenuOverride{Page_Two{visible; echo 1}}}`  | Small switches, like one panel's visibility or one label's token. No extra file per option, but it can't contain spaces and it's harder to maintain.                    |
+| **Inline KeyValues** | `echo X; echo {; echo MainMenuOverride; echo {; echo Page_Two; echo {; echo visible; echo 1; echo }}}` | Small switches, like one panel's visibility or one label's token. No extra file per option, but it can't contain spaces and it's harder to maintain.                    |
 | **Script**           | `echo mh_skeys_set_off` (the name of an alias)         | Saved state for toggles and settings that are cvars or aliases. Put the real command in an alias, such as `alias mh_skeys_set_off "alias mh_skeys_toggle mh_skeys_on"`. Define it before you `exec` the file at startup. |
 
 Pointers and inline KeyValues are read by `#base` lines. Scripts are read by `exec`. One logged file should hold one kind.

@@ -31,7 +31,7 @@ alias mh_trail_default "mh_trail_clear"
 ```
 
 - Swap a **texture** the same way: the variant sets `$basetexture`.
-- Set a **scalar variable** inline, without a variant file: `echo x{; echo $enableRainbow; echo 1; echo }` writes a block whose `$enableRainbow` beats the default.
+- Set a **scalar variable** inline, without a variant file: `echo x; echo {; echo $enableRainbow; echo 1; echo }` writes a block whose `$enableRainbow` beats the default.
 - Set a **vector variable** (`"[1 0 0]"`, `"{255 0 0}"`) through a variant file and a pointer, since a logged value can't contain spaces.
 
 ### Path depth in VMTs
