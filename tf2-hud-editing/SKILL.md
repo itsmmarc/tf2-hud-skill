@@ -11,6 +11,7 @@ A TF2 HUD is a folder in `tf/custom/<hud>/` that overrides the game's `resource/
 
 1. Find the HUD root: the folder with `info.vdf`. Paths below are relative to it unless they start with `tf/`.
 2. Find the HUD's **command prefix**. Every alias, logged file and localization token the HUD adds should start with one short, consistent string (for example `mh_`) so it never clashes with game commands or another mod. Reuse the existing prefix. For a new HUD, pick one and keep it.
+   **Alias names have a 32-character limit.** A longer name is rejected with `Alias name is too long` and the alias isn't created. The SDK's copy of the check (`tier1/commandbuffer.cpp`, `MAX_ALIAS_NAME 32`) rejects 32 or more, so keep names to 31 characters, prefix included.
 3. Read the file you're about to change _and the files it `#base`s_. A key may be set somewhere else in the chain.
 4. Check which mechanism a feature uses before you add to it. A setting can live in a static `.res`, a `#base`d file in `tf/cfg/<hud>/`, `scripts/hudlayout.res`, an animation, or a VMT.
 
