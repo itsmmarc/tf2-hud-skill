@@ -4,6 +4,8 @@ VGUI has no data binding, so HUD menus fake it. Each control is a set of static 
 
 The templates use prefix `mh_`, HUD folder `myhud`, and a menu at `MainMenuOverride > MH_Menu`. Rename all three. Copy panel names exactly, including case: `#base` merges blocks by exact name.
 
+To see these techniques in a full HUD, use the links in `examples.md`.
+
 ## The skeleton
 
 Menus live on the main menu (`MainMenuOverride`). Two files supply its settings, at different times:

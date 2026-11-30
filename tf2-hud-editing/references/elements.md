@@ -10,6 +10,8 @@ Prefer the `CEx*` versions in TF2 client files (HUD, main menu, TF2 dialogs). Th
 - **It must be in the right DLL.** Some SDK controls aren't in the live game. Search for the name anywhere in the DLL, including inside longer strings. Use `tf/bin/x64/client.dll` for TF2 client files and `bin/x64/GameUI.dll` for the options dialog. A missing name means the control isn't there. Finding the name doesn't prove that a file can create it. Each DLL has its own list of factories, so what matters is which DLL creates the panel, not how it looks. If that DLL can't create a control, the SDK also asks the parent panels. Don't rely on a parent from another DLL.
 - **It must be safe without setup from code.** `MenuItem` treats its parent as a `Menu`, so putting it anywhere else can crash the game (SDK `MenuItem::GetParentMenu`).
 
+For working examples of many of these controls, see `examples.md`.
+
 ## Containers
 
 | ControlName                 | Use                                                                                                           |

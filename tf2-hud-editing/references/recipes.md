@@ -26,7 +26,7 @@ Example: "pipe timer position: off / center / left", default off.
 
 ## Add a tab to the options window
 
-TF2 has an unused options page for haptic devices. A HUD can turn it into its own tab (user-tested).
+TF2 has an unused options page for haptic devices. A HUD can turn it into its own tab (user-tested). For a working example, see "Options window tab" in `examples.md`.
 
 1. **Show the tab.** Run `hap_HasDevice 1` from a startup script. The default is `0` and the cvar isn't archived, so set it on every launch, before the options window is first opened. It's `FCVAR_USERINFO`, so it's sent to servers. In the SDK, gameplay code checks for a real device instead of this cvar.
 2. **Replace the page** with `resource/optionssubhaptics.res`. Keep new panels inside the stock area (about 490 x 310).
