@@ -75,7 +75,7 @@ Draw the visuals with labels and images. Put an invisible `CExButton` on top for
 
 - `actionsignallevel` sends the command up that many parents, to a panel that runs `engine` commands. Count the button's parent panels up to `MainMenuOverride`. If a button does nothing, check this first.
 - Set `"mouseinputenabled" "0"` on labels and images above the button, so they don't swallow its clicks.
-- For a full reload where `hud_reloadscheme` isn't enough, use `engine mh_example; hud_reloadscheme; toggle mat_aaquality`.
+- For a full reload where `hud_reloadscheme` isn't enough, use `engine mh_example; hud_reloadscheme; toggle mat_aaquality`. It recreates the main menu and other viewport panels (see SKILL.md, "Reloading").
 
 ## Multi-page layout
 
