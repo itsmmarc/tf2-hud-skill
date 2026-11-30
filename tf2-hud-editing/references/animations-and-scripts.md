@@ -45,9 +45,11 @@ event HudHealthBonusPulse
 - Variables: `xpos`, `ypos`, `wide`, `tall`, `Position "x y"`, `Size "w h"`, `FgColor`, `BgColor`, `Alpha`, plus any animation variable a panel declares (search the SDK for `CPanelAnimationVar` in its class).
 - Colors are scheme names or `"R G B A"`. Positions are proportional values.
 - Find the events the game fires by searching the stock `hudanimations_tf.txt` and the SDK for `StartAnimationSequence`.
-- `testhudanim <event>` runs an event from the console. Any alias can trigger an animation that way.
+- `testhudanim <event>` runs an event from the console. Any alias can trigger an animation that way, **but only with `sv_cheats 1`**: the command is `FCVAR_CHEAT` (`game/client/hud.cpp`). On the main menu (no server) a button can set `sv_cheats 1` first. In-game it works only on servers with cheats on.
 
 ## Input display and other key-driven HUD
+
+**These need `sv_cheats 1`**, because they run animations with `testhudanim` (a cheat command). They work on servers with cheats enabled (jump servers usually are) and in local or offline games, not on normal servers. Say so in the feature's description.
 
 Wrap the game's movement commands in HUD aliases that also fire animations:
 
