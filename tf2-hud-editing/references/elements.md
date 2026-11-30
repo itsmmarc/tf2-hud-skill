@@ -32,7 +32,7 @@ Prefer the `CEx*` versions in TF2 client files (HUD, main menu, TF2 dialogs). Th
 
 | ControlName                                  | Use                                                                                                                                                    |
 | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `CExButton`                                  | TF2 button: `command`, `border_default`/`_armed`/`_selected`/`_disabled`, colors per state, sounds. Also the invisible click area for custom controls. |
+| `CExButton`                                  | TF2 button: `command`, `border_default`/`_armed`/`_selected`/`_disabled`, colors per state, sounds. Can be the visible control itself or an invisible click area over other panels. |
 | `CExImageButton`                             | `CExButton` with an image (`image_default`, `image_armed`, `image_selected`, `SubImage` block).                                                        |
 | `Button`                                     | Engine button.                                                                                                                                         |
 | `ImageButton`                                | Old TF2 image button (`activeimage`, `inactiveimage`). Prefer `CExImageButton`.                                                                        |

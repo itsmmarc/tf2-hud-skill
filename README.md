@@ -19,6 +19,7 @@ tf2-hud-editing/
     base-log.md                  #base merge rules, paths, con_logfile + sixense technique
     custom-controls.md           templates: pages, popovers, checkboxes, radios, dropdowns, first run
     vmt.md                       VMT #base, texture/variable swaps, proxy reference and techniques
+    speedos.md                   Speedo speed maths, digit textures and layouts, colors
     animations-and-scripts.md    hudanimations, input display, kb_act.lst, startup, shaders, mirror world
     recipes.md                   end-to-end tasks and debugging checklists
 ```

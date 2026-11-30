@@ -51,7 +51,10 @@ mh_popup_clear      // popovers never survive a restart
 
 ## A clickable area (used by every control)
 
-Draw the visuals with labels and images. Put an invisible `CExButton` on top for the click and hover.
+A control's click area can be any button:
+
+- **A visible `CExButton` or `CExImageButton`** when the button itself is the visual: give it `labelText`, `font`, the per-state colors (`defaultFgColor_override`, `armedBgColor_override`, ...) and borders, or `image_default`/`image_armed` for an image button. Simplest when the control is one block of text or one icon.
+- **An invisible `CExButton` on top of labels and images** (below) when the visuals are several panels that the button can't draw itself, like a checkbox with a tick and a label, or a dropdown row.
 
 ```
 "Click"
@@ -68,14 +71,14 @@ Draw the visuals with labels and images. Put an invisible `CExButton` on top for
     "border_default"        "NoBorder"
     "border_armed"          "mh_HoverBorder"     // hover outline from clientscheme Borders
     "command"               "engine mh_example; hud_reloadscheme"
-    "actionsignallevel"     "4"                   // parents between this button and MainMenuOverride
+    "actionsignallevel"     "4"                   // exact number of parents up to MainMenuOverride; too high crashes
     "sound_depressed"       "UI/buttonclick.wav"
 }
 ```
 
-- `actionsignallevel` sends the command up that many parents, to a panel that runs `engine` commands. Count the button's parent panels up to `MainMenuOverride`. If a button does nothing, check this first.
+- `actionsignallevel` sends the command up that many parents, to a panel that runs `engine` commands. **It must be exact: count the button's parent panels up to `MainMenuOverride`.** Too low and the click does nothing. Too high crashes the game. Recount whenever you move a button into or out of a container.
 - Set `"mouseinputenabled" "0"` on labels and images above the button, so they don't swallow its clicks.
-- For a full reload where `hud_reloadscheme` isn't enough, use `engine mh_example; hud_reloadscheme; toggle mat_aaquality`.
+- For a full reload where `hud_reloadscheme` isn't enough, use `engine mh_example; hud_reloadscheme; toggle mat_aaquality`. It recreates the main menu and other viewport panels (see SKILL.md, "Reloading").
 
 ## Multi-page layout
 
@@ -105,7 +108,7 @@ A popover is a hidden panel with a high `zpos`, opened through the shared popup 
     "Box"     { "ControlName" "EditablePanel" "xpos" "cs-0.5" "ypos" "cs-0.5" "wide" "200" "tall" "90" "zpos" "1" ... }
     "Message" { "ControlName" "CExLabel" "labelText" "" "zpos" "2" "wrap" "1" ... }
     "Confirm_Reset"   { ...Click template, "visible" "0", "command" "engine mh_reset_all; mh_popup_clear; hud_reloadscheme" }
-    "Confirm_Restart" { ...Click template, "visible" "0", "command" "engine mh_popup_clear; gameui_allowescape; mat_queue_mode -1; gamemenucommand RestartWithNewLanguage"   // jumphud's way to restart the game }
+    "Confirm_Restart" { ...Click template, "visible" "0", "command" "engine mh_popup_clear; gameui_allowescape; mat_queue_mode -1; gamemenucommand RestartWithNewLanguage"   // restarts the game }
     "Cancel"  { ...Click template, "command" "engine mh_popup_clear; hud_reloadscheme" }
 }
 ```
@@ -200,7 +203,7 @@ alias mh_font_mono    "mh_fontsel_clear; mh_fontsel_log; echo X{MainMenuOverride
 ```
 
 - The open list goes through the popup file, so opening any other popover closes it, and so does a restart.
-- Add a full-page Catch button behind the list (lower `zpos` than the list, higher than the page) to close it on an outside click. The list's "current value" row can also close it, as in jumphud's speedo slot menus.
+- Add a full-page Catch button behind the list (lower `zpos` than the list, higher than the page) to close it on an outside click. The list's "current value" row can also close it.
 - Draw options as pinned chains (`pin_to_sibling` the previous option, `PIN_TOPLEFT` → `PIN_BOTTOMLEFT`) so adding one doesn't mean renumbering every `ypos`.
 
 ## Sliders and text

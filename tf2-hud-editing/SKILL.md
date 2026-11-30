@@ -11,6 +11,7 @@ A TF2 HUD is a folder in `tf/custom/<hud>/` that overrides the game's `resource/
 
 1. Find the HUD root: the folder with `info.vdf`. Paths below are relative to it unless they start with `tf/`.
 2. Find the HUD's **command prefix**. Every alias, logged file and localization token the HUD adds should start with one short, consistent string (for example `mh_`) so it never clashes with game commands or another mod. Reuse the existing prefix. For a new HUD, pick one and keep it.
+   **Alias names have a 32-character limit.** A longer name is rejected with `Alias name is too long` and the alias isn't created. The SDK's copy of the check (`tier1/commandbuffer.cpp`, `MAX_ALIAS_NAME 32`) rejects 32 or more, so keep names to 31 characters, prefix included.
 3. Read the file you're about to change _and the files it `#base`s_. A key may be set somewhere else in the chain.
 4. Check which mechanism a feature uses before you add to it. A setting can live in a static `.res`, a `#base`d file in `tf/cfg/<hud>/`, `scripts/hudlayout.res`, an animation, or a VMT.
 
@@ -24,6 +25,7 @@ A TF2 HUD is a folder in `tf/custom/<hud>/` that overrides the game's `resource/
 | `#base` rules, writing files from the console with `con_logfile`, clearing them with `sixense` | `references/base-log.md`                               |
 | Checkboxes, radio groups, dropdowns, popovers, confirm dialogs, multi-page menus, saved state  | `references/custom-controls.md` (copy-paste templates) |
 | Swapping VMT textures and variables, material proxy maths, preloading                          | `references/vmt.md`                                    |
+| Speedos: speed maths, digit textures and layouts (0-9, 0-99, 0-3500), colors by range          | `references/speedos.md`                                |
 | `hudanimations`, input display, `kb_act.lst`, startup scripts, shaders, mirror world           | `references/animations-and-scripts.md`                 |
 | Adding a whole option end to end, debugging a `#base` that won't apply                         | `references/recipes.md`                                |
 
@@ -46,9 +48,15 @@ Load only the reference you need. `properties.md` is a lookup table, so search i
 | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | Most `.res`, `hudlayout.res`, animations, `#base`d state files                    | `hud_reloadscheme`                                                                                           |
 | Menus that don't fully refresh (main menu, dialogs)                               | `hud_reloadscheme; toggle mat_aaquality` (a full reload, as if the resolution changed)                       |
-| A VMT                                                                             | `mat_reloadmaterial <path under materials/, no extension>`. Some VMT edits also apply on `hud_reloadscheme`. |
+| A VMT                                                                             | `mat_reloadmaterial <path under materials/, no extension>` (needs `sv_cheats 1`; see `vmt.md`). `hud_reloadscheme` restarts proxies, so changed variable starting values apply. |
 | `clientscheme.res`, `sourcescheme.res`, `chatscheme.res` (fonts, colors, borders) | Restart the game                                                                                             |
 | `info.vdf`, new files in a HUD that was already loaded, `valve.rc`                | Restart the game                                                                                             |
+
+**What the two reloads do** (`game/client/clientmode_shared.cpp`, `game_controls/baseviewport.cpp`, `tf/vgui/tf_viewport.cpp`):
+
+- `hud_reloadscheme` clears the KeyValues and `.res` caches, then rereads `scripts/hudlayout.res`, the animation manifest and `mod_textures.txt`, and makes existing panels reapply their settings. It doesn't recreate panels, so panels that read their `.res` only when they're created (much of the main menu, team and class menus) can keep old values.
+- `mat_aaquality` is the MSAA quality level (`m_nAAQuality` in the material system config, passed to the video device). Changing it resets the video mode, which vgui handles like a resolution change: `CBaseViewport::OnScreenSizeChanged` runs the same reload *and* deletes and recreates the viewport panels, including `MainMenuOverride`, the team and class menus, the map info and round info panels. That's why `toggle mat_aaquality` refreshes menus that `hud_reloadscheme` can't. The screen flickers while the device resets.
+- `toggle mat_aaquality` really changes the user's setting (it flips between 0 and 1). The quality level only matters with MSAA on (`mat_antialias` above 1), so the change is usually invisible, but mention it in the HUD's notes.
 
 ## Writing style for HUD files
 

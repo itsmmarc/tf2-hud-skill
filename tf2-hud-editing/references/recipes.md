@@ -38,7 +38,7 @@ Check in this order:
 
 ## A button does nothing
 
-1. `actionsignallevel` doesn't reach a panel that runs `engine` commands. Count parents up to `MainMenuOverride` (or the dialog).
+1. `actionsignallevel` doesn't reach a panel that runs `engine` commands. Count parents up to `MainMenuOverride` (or the dialog) and set it exactly. Never raise it "to be safe": a value that's too high crashes the game.
 2. A label or image above it has `mouseinputenabled` on. Set it to `0`.
 3. It's behind another panel (`zpos`), outside its parent's bounds (children are clipped), or `enabled 0`.
 4. The alias doesn't exist: run it in the console. Aliases must be defined at startup.
