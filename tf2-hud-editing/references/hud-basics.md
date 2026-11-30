@@ -22,7 +22,7 @@ tf/custom/<hud>/
     kb_act.lst                 the Options > Keyboard action list
   materials/
     vgui/...                   images for ImagePanel ("image" is relative to materials/vgui/)
-    vgui/replay/thumbnails/... the usual home for custom HUD images
+    vgui/replay/thumbnails/<hud>/... or vgui/logos/<hud>/...   custom HUD textures (see "Images")
   cfg/                         HUD scripts, run with exec; valve.rc here runs at startup
   shaders/fxc/                 compiled screenspace shaders (.vcs)
   sound/, particles/           optional overrides
