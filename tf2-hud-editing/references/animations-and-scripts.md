@@ -122,6 +122,10 @@ Credit: cueki's hud-screenspace-shaders is the reference implementation.
 - **State:** a script file logged with the commands to re-enter the mode, `exec`d at startup.
 - Known gaps: audio and damage numbers aren't mirrored.
 
-## Preloading
+## Custom textures and sv_pure
 
-Materials (especially proxy materials) and some panels only initialize the first time they're drawn. Draw them once, invisibly, on the main menu: an `EditablePanel` of `ImagePanel`s at `xpos 9999` `#base`d into `mainmenuoverride.res`. jumphud also preloads textures in `resource/ui/dev/texture_preload.res`.
+On a `sv_pure` server (Valve's casual servers), only HUD textures (`.vtf`) inside `materials/vgui/replay/thumbnails/` or `materials/vgui/logos/` load. The `.vmt` can sit anywhere under `materials/`. Tested in-game:
+
+- A `.vtf` outside those folders draws correctly on the main menu, turns into the pink-and-black missing texture in-game *and* on the menu once you join a casual server, and comes back after you disconnect.
+- **Preloading doesn't help.** Joining the server swaps out textures that were already loaded, so drawing them on the main menu first changes nothing. Move the texture into an exempt folder instead.
+- A stock texture the HUD overrides (`materials/hud/...`) can't move, so on pure servers it shows the missing texture, not the HUD's version. Point the stock VMT, or a new one, at a texture inside an exempt folder instead.

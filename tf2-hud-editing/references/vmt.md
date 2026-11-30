@@ -142,14 +142,5 @@ Proxies run code each frame the material is drawn and write the results into mat
 ### Showing proxy materials in the HUD
 
 - Display them with an `ImagePanel` (`"image" "../speedo/h_sol/d_l"`, relative to `materials/vgui/`) in a HUD element or in hudlayout.
-- Proxy materials only start working once loaded. Preload them from the main menu with offscreen image panels so the first frame in-game is right:
-
-```
-"MH_Preload"
-{
-    "ControlName" "EditablePanel" "wide" "0" "tall" "0" "visible" "1"
-    "p1" { "ControlName" "ImagePanel" "xpos" "9999" "visible" "1" "image" "../speedo/h_sol/d_l" }
-}
-```
-
+- A proxy VMT can live anywhere under `materials/` (like a `materials/speedo/` folder) and still works on `sv_pure` servers, as long as its texture is in `materials/vgui/replay/thumbnails/` or `materials/vgui/logos/` (see `animations-and-scripts.md`, "Custom textures and sv_pure").
 - `$ignorez 1`, `$translucent 1`, `$vertexcolor 1` and `$no_fullbright 1` are the usual flags for UI materials.
