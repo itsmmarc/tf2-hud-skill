@@ -14,13 +14,13 @@ Example: "pipe timer position: off / center / left", default off.
       alias mh_pt_pos_off    "mh_pt_pos_clear"
       alias mh_pt_pos_center "mh_pt_pos_clear; mh_pt_pos_log; echo #base; echo ../../custom/myhud/resource/ui/custom/pipetimer/center.res; mh_unlog"
       ```
-4. **Menu display.** Add a radio group or dropdown (`custom-controls.md`) with its own logged display file `#base`d into `scripts/hudlayout.res`, before the defaults file. Each option button runs `engine mh_pt_pos_center; mh_rpt_center; hud_reloadscheme`.
+4. **Menu display.** Add a radio group or dropdown (`custom-controls.md`) with its own logged display file, listed in `mh_state.res`, which loads before the menu file. Each option button runs `engine mh_pt_pos_center; mh_rpt_center; hud_reloadscheme`.
 5. **Presets and reset.** Add the new `_off` alias to the HUD's "reset everything" alias and to any preset alias.
 6. **Test in-game** (or ask the user to): pick each value, `hud_reloadscheme`, restart the game, and confirm the choice and the menu display both survived. Then delete `tf/cfg/<hud>/` and confirm the default comes back.
 
 ## Add a menu page
 
-1. Add a hidden `EditablePanel` page next to the others in the menu file (`"visible" "0"` in the defaults file).
+1. Add a hidden `EditablePanel` page next to the others in the menu file (with `"visible" "0"`).
 2. Add a nav button and a `mh_go_<page>` alias that writes the page file (`custom-controls.md`, "Multi-page layout").
 3. If a page has tabs or sub-pages, give them their own logged file so switching tabs doesn't close the page.
 
@@ -42,6 +42,7 @@ Check in this order:
 2. A label or image above it has `mouseinputenabled` on. Set it to `0`.
 3. It's behind another panel (`zpos`), outside its parent's bounds (children are clipped), or `enabled 0`.
 4. The alias doesn't exist: run it in the console. Aliases must be defined at startup.
+5. It's a `RadioButton`, which never runs its `command`. Put a `CExButton` over it.
 
 ## Change a stock HUD element
 
