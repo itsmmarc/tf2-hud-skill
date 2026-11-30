@@ -122,8 +122,8 @@ Credit: cueki's hud-screenspace-shaders is the reference implementation.
 
 ## Preloading
 
-Preloading gets custom images past `sv_pure`. A server's pure rules apply to files loaded while connected to it. A HUD material outside the engine's exempt folders (`materials/vgui/replay/thumbnails/...`, `materials/vgui/logos/...`) that's first requested on a pure server is refused and falls back to the stock file or a missing texture. The main menu has no server and no pure rules, so a material drawn there loads from the HUD and stays in memory afterwards.
+Preloading gets custom images past `sv_pure`. A server's pure rules apply to files loaded while connected to it. A HUD texture (`.vtf`) outside the engine's exempt folders (`materials/vgui/replay/thumbnails/...`, `materials/vgui/logos/...`) that's first requested on a pure server is refused and draws as the missing texture. The `.vmt` itself can sit anywhere (user-tested); only the texture is checked. The main menu has no server and no pure rules, so a texture drawn there loads from the HUD and should stay in memory afterwards (not yet tested in-game).
 
-Draw every such image once, invisibly, on the main menu: an `EditablePanel` of `ImagePanel`s at `xpos 9999`, `#base`d into `mainmenuoverride.res`. List each material the HUD uses outside `replay/thumbnails`. A material that's never drawn on the menu isn't covered.
+Draw every such image once, invisibly, on the main menu: an `EditablePanel` of `ImagePanel`s at `xpos 9999`, `#base`d into `mainmenuoverride.res`. List each material whose texture is outside the exempt folders. Moving the texture into one is simpler and certain, so preload only what can't move (stock overrides such as `materials/hud/...`). A material that's never drawn on the menu isn't covered.
 
 A material reloaded later while connected (`mat_reloadmaterial`, or after a map that packs the same file) is probably checked again, so test reload buttons on a pure server (unverified).
