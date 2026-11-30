@@ -122,10 +122,10 @@ Credit: cueki's hud-screenspace-shaders is the reference implementation.
 - **State:** a script file logged with the commands to re-enter the mode, `exec`d at startup.
 - Known gaps: audio and damage numbers aren't mirrored.
 
-## Preloading
+## Custom textures and sv_pure
 
-Preloading gets custom images past `sv_pure`. A server's pure rules apply to files loaded while connected to it. A HUD texture (`.vtf`) outside the engine's exempt folders (`materials/vgui/replay/thumbnails/...`, `materials/vgui/logos/...`) that's first requested on a pure server is refused and draws as the missing texture. The `.vmt` itself can sit anywhere (user-tested); only the texture is checked. The main menu has no server and no pure rules, so a texture drawn there loads from the HUD and should stay in memory afterwards (not yet tested in-game).
+On a `sv_pure` server (Valve's casual servers), only HUD textures (`.vtf`) inside `materials/vgui/replay/thumbnails/` or `materials/vgui/logos/` load. The `.vmt` can sit anywhere under `materials/`. Tested in-game:
 
-Draw every such image once, invisibly, on the main menu: an `EditablePanel` of `ImagePanel`s at `xpos 9999`, `#base`d into `mainmenuoverride.res`. List each material whose texture is outside the exempt folders. Moving the texture into one is simpler and certain, so preload only what can't move (stock overrides such as `materials/hud/...`). A material that's never drawn on the menu isn't covered.
-
-A material reloaded later while connected (`mat_reloadmaterial`, or after a map that packs the same file) is probably checked again, so test reload buttons on a pure server (unverified).
+- A `.vtf` outside those folders draws correctly on the main menu, turns into the pink-and-black missing texture in-game *and* on the menu once you join a casual server, and comes back after you disconnect.
+- **Preloading doesn't help.** Joining the server swaps out textures that were already loaded, so drawing them on the main menu first changes nothing. Move the texture into an exempt folder instead.
+- A stock texture the HUD overrides (`materials/hud/...`) can't move, so on pure servers it shows the missing texture, not the HUD's version. Point the stock VMT, or a new one, at a texture inside an exempt folder instead.

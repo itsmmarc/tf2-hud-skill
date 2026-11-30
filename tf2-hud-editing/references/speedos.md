@@ -1,6 +1,6 @@
 # Speedos: speed, digits and colors
 
-Speedos are materials that use proxies to calculate a value and draw it as a number. The same digit rendering works for other numbers, such as a height counter. Read `vmt.md` first. It covers how proxies work, the proxy reference, sharing logic between materials, limiting the update rate, timer precision, and showing and preloading materials.
+Speedos are materials that use proxies to calculate a value and draw it as a number. The same digit rendering works for other numbers, such as a height counter. Read `vmt.md` first. It covers how proxies work, the proxy reference, sharing logic between materials, limiting the update rate, timer precision, and showing materials in the HUD.
 
 ## Speed and colors
 
