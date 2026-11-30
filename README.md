@@ -22,6 +22,7 @@ tf2-hud-editing/
     speedos.md                   Speedo speed maths, digit textures and layouts, colors
     animations-and-scripts.md    hudanimations, input display, kb_act.lst, startup, shaders, mirror world
     recipes.md                   end-to-end tasks and debugging checklists
+    examples.md                  links to working examples in tf2-hud-element-reference
 ```
 
-Sources: Source SDK 2013 (`ValveSoftware/source-sdk-2013`), jumphud, and in-game testing.
+Sources: Source SDK 2013 (`ValveSoftware/source-sdk-2013`), jumphud, [tf2-hud-element-reference](https://github.com/itsmmarc/tf2-hud-element-reference), and in-game testing.

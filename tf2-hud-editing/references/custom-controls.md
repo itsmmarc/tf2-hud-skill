@@ -4,40 +4,69 @@ VGUI has no data binding, so HUD menus fake it. Each control is a set of static 
 
 The templates use prefix `mh_`, HUD folder `myhud`, and a menu at `MainMenuOverride > MH_Menu`. Rename all three. Copy panel names exactly, including case: `#base` merges blocks by exact name.
 
+To see these techniques in a full HUD, use the links in `examples.md`.
+
 ## The skeleton
 
-Menus live on the main menu (`MainMenuOverride`). Visibility is driven from `scripts/hudlayout.res`, because hudlayout's `MainMenuOverride` block overrides `mainmenuoverride.res` and is reread by `hud_reloadscheme`.
+Menus live on the main menu (`MainMenuOverride`). Two files supply its settings, at different times:
+
+- **When the menu is created** (at startup or after `toggle mat_aaquality`), it reads `mainmenuoverride.res`.
+- **On `hud_reloadscheme`**, the existing menu gets hudlayout's `MainMenuOverride` block. `mainmenuoverride.res` isn't reread.
+
+So load the saved state and the **complete** menu from both files. Put the menu's panels inside the `MainMenuOverride` block so both files can use the same menu and state files.
 
 ```
-// resource/ui/mainmenuoverride.res
-"#base" "custom/menu/mh_menu.res"          // the menu's panels, all hidden by default where needed
+// resource/ui/mainmenuoverride.res: #base lines only
+"#base" "custom/menu/mh_state.res"
+"#base" "custom/menu/mh_menu.res"
 "#base" "mainmenuoverride_base.res"         // the stock main menu
 ```
 
 ```
-// scripts/hudlayout.res: logged state first, defaults last
-"#base" "../../../cfg/myhud/mh_page.txt"     // which page is open
-"#base" "../../../cfg/myhud/mh_popup.txt"    // which popover is open (transient)
-"#base" "../../../cfg/myhud/mh_chk_a.txt"    // one file per checkbox/radio/dropdown display
-"#base" "layouts/mh_menu_defaults.res"       // what an empty state looks like
-"Resource/HudLayout.res" { ... }    // must not contain MainMenuOverride keys, or they'd outrank the logged files
+// scripts/hudlayout.res: #base lines only
+"#base" "../resource/ui/custom/menu/mh_state.res"
+"#base" "../resource/ui/custom/menu/mh_menu.res"
+"#base" "hudlayout_base.res"                // the stock hudlayout
 ```
 
 ```
-// scripts/layouts/mh_menu_defaults.res: lowest priority, so any logged file beats it
+// resource/ui/custom/menu/mh_state.res: every logged file, listed once
+"#base" "../../../../../../cfg/myhud/mh_page.txt"     // which page is open
+"#base" "../../../../../../cfg/myhud/mh_popup.txt"    // which popover is open (transient)
+"#base" "../../../../../../cfg/myhud/mh_chk_a.txt"    // one file per checkbox/radio/dropdown display
+```
+
+```
+// resource/ui/custom/menu/mh_menu.res: complete panels, with their default values
 "x"
 {
     "MainMenuOverride"
     {
+        "fieldName" "MainMenuOverride"  "visible" "1"  "xpos" "0"  "ypos" "0"  "wide" "f0"  "tall" "480"
         "MH_Menu"
         {
-            "Page_Home"   { "visible" "1" }
-            "Page_Colors" { "visible" "0" }
-            "Popup_Confirm" { "visible" "0" }
+            "ControlName" "EditablePanel"  "fieldName" "MH_Menu"  "visible" "1" ...
+            "Page_Home"     { "ControlName" "EditablePanel" "visible" "1" ... }
+            "Page_Colors"   { "ControlName" "EditablePanel" "visible" "0" ... }
+            "Popup_Confirm" { "ControlName" "EditablePanel" "visible" "0" ... }
         }
     }
 }
 ```
+
+**Don't load partial panel blocks through hudlayout** (a "defaults" file with only `visible` keys, for example). Logged files can be partial because they merge with the complete blocks first. A block that's still incomplete after merging resets some of the panel's settings (SDK `ApplySettings`):
+
+| Missing key | What happens |
+| --- | --- |
+| `visible` | The panel is shown, even if it was hidden. This includes the parent blocks around the key you wanted to change. |
+| `pin_to_sibling` | The panel is unpinned. |
+| `font` (labels) | If the panel had a `font`, its text changes to `Default`. |
+| `scaleImage` (`ImagePanel`) | The image stops scaling. |
+| `fgcolor` (`CExLabel`, `CExButton`) | The text changes to its scheme's default color. |
+
+- Logged files load first, so they also change the order panels are created in. **Give overlapping siblings different `zpos` values.**
+- Controls that keep their own state (`CheckButton`, scrolling panels and so on) can reset when their settings are reapplied. Put them in a separate file that only `mainmenuoverride.res` loads.
+- **Give every `CExButton` or `CExImageButton` with text an `fgcolor` that matches its `defaultFgColor_override`.** Reapplying settings sets the text to `fgcolor`. The override's color only comes back when the button updates its layout, such as on hover (user-tested).
 
 ```
 // cfg/mh_menu.cfg (exec'd from the HUD's startup script)
@@ -130,16 +159,18 @@ If the setting is a cvar, use the built-in control and skip the rest:
 
 ```
 "Check" { "ControlName" "CvarToggleCheckButton" "fieldName" "Check" "cvar_name" "r_drawviewmodel"
-          "labelText" "" "wide" "22" "tall" "22" "smallcheckimage" "0" "button_activation_type" "1" "mouseinputenabled" "0" }
+          "labelText" "" "wide" "22" "tall" "22" "command" "ApplyChanges" }
 ```
 
-(Put a Click button over the row with `"command" "engine toggle r_drawviewmodel"` so the whole row is clickable. The checkbox reads the cvar when the menu redraws.)
+In the SDK, the checkbox receives its own `ApplyChanges` command, which sets the cvar to 0 or 1. This works in the options window without pressing **Apply** (user-tested). It should also work on the main menu, but that hasn't been tested. The parent gets the command too, so a stock page may apply its own settings. The checkbox also follows the cvar if something else changes it.
+
+To make the whole row clickable on the main menu, remove `command`, add `"mouseinputenabled" "0"`, and put a Click button over the row with `"command" "engine toggle r_drawviewmodel"`. Use this if clicking also needs to run other commands or aliases.
 
 For a HUD option, draw the tick yourself and log it:
 
 ```
 // panels: Row_Trails > Box (empty square), Tick (label or image, visible 1 by default), Label, Click
-// defaults file: Row_Trails > Tick visible 1   (on by default; an empty mh_chk_trails.txt means "on")
+// mh_menu.res: Row_Trails > Tick visible 1   (on by default; an empty mh_chk_trails.txt means "on")
 
 alias mh_trails_clear "sixense_clear_bindings; sixense_write_bindings myhud/mh_trails.txt"
 alias mh_trails_log   "con_logfile cfg/myhud/mh_trails.txt"
@@ -148,12 +179,18 @@ alias mh_chk_trails_log   "con_logfile cfg/myhud/mh_chk_trails.txt"
 alias mh_st_trails_clear  "sixense_clear_bindings; sixense_write_bindings myhud/mh_st_trails.txt"
 alias mh_st_trails_log    "con_logfile cfg/myhud/mh_st_trails.txt"
 
-alias mh_trails_on  "mh_trails_clear; mh_chk_trails_clear; mh_st_trails_clear; mh_st_trails_log; echo alias; echo mh_trails_toggle; echo mh_trails_off; mh_unlog; alias mh_trails_toggle mh_trails_off"
-alias mh_trails_off "mh_trails_clear; mh_trails_log; echo #base; echo ../../custom/myhud/materials/effects/t/off.vmt; mh_unlog; mh_chk_trails_clear; mh_chk_trails_log; echo X{MainMenuOverride{MH_Menu{Page_Visuals{Row_Trails{Tick{visible; echo 0}}}}}}; mh_unlog; mh_st_trails_clear; mh_st_trails_log; echo alias; echo mh_trails_toggle; echo mh_trails_on; mh_unlog; alias mh_trails_toggle mh_trails_on"
+// what the next click does. The state script stores one of these names (one word, so it's safe to exec)
+alias mh_trails_set_on  "alias mh_trails_toggle mh_trails_off"    // it's on, so the next click turns it off
+alias mh_trails_set_off "alias mh_trails_toggle mh_trails_on"
 
-alias mh_trails_toggle "mh_trails_off"            // default state is on, so the first click turns it off
+alias mh_trails_on  "mh_trails_clear; mh_chk_trails_clear; mh_st_trails_clear; mh_st_trails_log; echo mh_trails_set_on; mh_unlog; mh_trails_set_on"
+alias mh_trails_off "mh_trails_clear; mh_trails_log; echo #base; echo ../../custom/myhud/materials/effects/t/off.vmt; mh_unlog; mh_chk_trails_clear; mh_chk_trails_log; echo X{MainMenuOverride{MH_Menu{Page_Visuals{Row_Trails{Tick{visible; echo 0}}}}}}; mh_unlog; mh_st_trails_clear; mh_st_trails_log; echo mh_trails_set_off; mh_unlog; mh_trails_set_off"
+
+mh_trails_set_on                                  // default state is on
 exec myhud/mh_st_trails.txt                         // at startup: restores the saved toggle direction
 ```
+
+You can avoid the state script completely by using two click areas instead of a toggle: one visible while the option is on, which runs `mh_trails_off`, and one visible while it's off, which runs `mh_trails_on`. Log their `visible` values along with the tick's.
 
 Click: `"command" "engine mh_trails_toggle; mh_reload_mats; hud_reloadscheme"`.
 
@@ -170,7 +207,7 @@ alias mh_size_small  "mh_size_clear; mh_size_log; echo #base; echo ../../custom/
 alias mh_size_medium "mh_size_clear; mh_rsize_clear"
 ```
 
-The default option's marker shows from the defaults file. Choosing another option has to hide the default's marker as well as show its own.
+The default option's marker is visible in `mh_menu.res`. Choosing another option has to hide the default's marker as well as show its own.
 
 ## Dropdown
 
@@ -208,7 +245,7 @@ alias mh_font_mono    "mh_fontsel_clear; mh_fontsel_log; echo X{MainMenuOverride
 
 ## Sliders and text
 
-- `CCvarSlider` (`"cvar_name"`, `"minvalue"`, `"maxvalue"`) binds a slider to a cvar. Its range captions come from the min and max values. It's created by GameUI code, so test it on the main menu.
+- `CCvarSlider` (`"cvar_name"`, `"minvalue"`, `"maxvalue"`) binds a slider to a cvar. Its range captions come from the min and max values. On the main menu, it sets the cvar when the slider is released (SDK).
 - Text input to the HUD isn't possible with `#base` log, since a user can't type into a logged file. Offer fixed choices.
 
 ## Saved state at startup
@@ -229,11 +266,16 @@ Run something once, ever, by checking whether a file exists:
 
 ```
 alias mh_firstrun "exec mh_first_run"          // default: run the first-run script
-exec myhud/mh_firstrun_done.txt                // if it exists it contains "alias mh_firstrun", which overrides the line above
+alias mh_skip_firstrun "alias mh_firstrun mh_popup_clear"    // point it at a harmless command
+exec myhud/mh_firstrun_done.txt                // if it exists, it contains "mh_skip_firstrun"
 mh_firstrun
 ```
 
-At the end of `mh_first_run.cfg`: `con_logfile cfg/myhud/mh_firstrun_done.txt; echo alias; echo mh_firstrun; mh_unlog`. To show something again after an update, version the file name (`mh_welcome_270_done.txt`).
+At the end of `mh_first_run.cfg`: `sixense_clear_bindings; sixense_write_bindings myhud/mh_firstrun_done.txt; con_logfile cfg/myhud/mh_firstrun_done.txt; echo mh_skip_firstrun; mh_unlog`.
+
+**Log only that one word.** `echo alias; echo mh_firstrun` writes two lines, so `exec` runs `mh_firstrun` instead of turning it off. It then runs on every launch, and each run adds another copy to the file (7 copies seen in-game). If a HUD shipped with that bug, use a new file name so the old file is ignored. With the one-word version, later launches skip the first-run script: after several restarts, the files it writes still had their original timestamps.
+
+To show something again after an update, version the file name (`mh_welcome_270_done.txt`).
 
 ## Folder-name warning
 

@@ -119,7 +119,7 @@ Credit: cueki's hud-screenspace-shaders is the reference implementation.
 - **Picture:** a `flipy` screenspace shader on a full-screen panel. A second copy goes in `MainMenuOverride` (enabled through a logged inline `visible 1`) so menus flip too.
 - **Mouse:** `m_yaw -0.022`. Restore `m_yaw 0.022` in the setup script in case the game closed while mirrored.
 - **Keys:** swap the middle alias layer (`+mh_moveleft` → `+mh_l_moveright`).
-- **State:** a script file logged with the commands to re-enter the mode, `exec`d at startup.
+- **State:** a logged file containing the name of an alias that re-enters the mode, `exec`d at startup (one word only; see `base-log.md`).
 - Known gaps: audio and damage numbers aren't mirrored.
 
 ## Custom textures and sv_pure

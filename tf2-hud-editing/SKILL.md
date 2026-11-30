@@ -28,7 +28,8 @@ A TF2 HUD is a folder in `tf/custom/<hud>/` that overrides the game's `resource/
 | Where custom textures go, `sv_pure`                                                            | `references/hud-basics.md` ("Images")                  |
 | Speedos: speed maths, digit textures and layouts (0-9, 0-99, 0-3500), colors by range          | `references/speedos.md`                                |
 | `hudanimations`, input display, `kb_act.lst`, startup scripts, shaders, mirror world           | `references/animations-and-scripts.md`                 |
-| Adding a whole option end to end, moving textures, debugging a `#base` that won't apply        | `references/recipes.md`                                |
+| Adding a whole option or an options window tab, moving textures, debugging a `#base` that won't apply | `references/recipes.md`                                |
+| Full working examples of controls, menus, saved state and an options window tab | `references/examples.md` (links to an example HUD) |
 
 Load only the reference you need. `properties.md` is a lookup table, so search it for the control or key instead of reading all of it.
 
@@ -38,7 +39,7 @@ Load only the reference you need. `properties.md` is a lookup table, so search i
 - A missing or empty `#base` file is skipped silently, so design every option so that _an empty file means the default_.
 - **`#base` paths are relative to the folder of the file that holds the `#base` line.** Count `../` up to `tf/` (for example `resource/ui/x.res` → `../../../../cfg/<hud>/x.txt`). VMTs differ; see `vmt.md`. Keep folder and file names short: nested `#base` paths get joined together, and long ones break silently.
 - **Root names in a `#base`d file are ignored.** Only the keys inside the root block merge.
-- **Console limits when writing files:** quotes can't nest inside an alias, so values can't contain spaces. `;` ends a command and `//` starts a comment. `echo` may write words out of order, so echo one word per `echo` when writing to a file. Use named scheme colors and localization tokens (`#mh_some_text` in `resource/chat_english.txt`) wherever you'd otherwise need a space.
+- **Console limits when writing files:** quotes can't nest inside an alias, so values can't contain spaces. `;` ends a command and `//` starts a comment. `echo` may write words out of order, so echo one word per `echo` when writing to a file. Each `echo` is also its own line. `#base` files don't mind, but `exec` runs each line as a separate command, so **a file that will be `exec`d can only contain one-word commands** (log the name of an alias; see `base-log.md`). Use named scheme colors and localization tokens (`#mh_some_text` in `resource/chat_english.txt`) wherever you'd otherwise need a space.
 - **`sixense_clear_bindings; sixense_write_bindings <path>` empties a file, but only under `tf/cfg/`.** All logged state files go in `tf/cfg/<hud>/`.
 - **Put custom textures (`.vtf`) in the HUD's own subfolder** of `materials/vgui/replay/thumbnails/` or `materials/vgui/logos/` (for example `vgui/logos/mh/`). Other mods can use these folders too, and sprays go in `logos/`. If the user asks to move textures straight into one of them, suggest a subfolder before moving anything. Don't reorganise an existing HUD's textures unless asked. See `hud-basics.md`, "Images".
 - Positions and sizes are in a 480-tall proportional space, scaled by screen height and truncated. Panels are positioned against their parent, or against the screen unless `proportionaltoparent` is set.
@@ -52,6 +53,7 @@ Load only the reference you need. `properties.md` is a lookup table, so search i
 | Menus that don't fully refresh (main menu, dialogs)                               | `hud_reloadscheme; toggle mat_aaquality` (a full reload, as if the resolution changed)                       |
 | A VMT                                                                             | `mat_reloadmaterial <path under materials/, no extension>` (needs `sv_cheats 1`; see `vmt.md`). `hud_reloadscheme` restarts proxies, so changed variable starting values apply. |
 | `clientscheme.res`, `sourcescheme.res`, `chatscheme.res` (fonts, colors, borders) | Restart the game                                                                                             |
+| Options pages (`resource/optionssub*.res`) and their `#base`d files, `chat_english.txt` | Restart the game |
 | `info.vdf`, new files in a HUD that was already loaded, `valve.rc`                | Restart the game                                                                                             |
 
 **What the two reloads do** (`game/client/clientmode_shared.cpp`, `game_controls/baseviewport.cpp`, `tf/vgui/tf_viewport.cpp`):
