@@ -50,7 +50,7 @@ For working examples of many of these controls, see `examples.md`.
 | `CvarToggleCheckButton`                      | A checkbox for a cvar (`cvar_name`). **Add `"command" "ApplyChanges"` so that clicking it sets the cvar to 0 or 1 right away** (user-tested in the options window). Without it, a click doesn't change the cvar unless code applies it. It can't run aliases. Only archived cvars are saved across restarts. The text only changes color on hover while it's off (user-tested), because `Button` ignores the hover while selected. See `custom-controls.md`. |
 | `RadioButton`                                | Grouped by parent and `tabPosition` (`SubTabPosition` is the arrow-key order). **Never runs its `command`.** Use it as a display: log `selected` and put a `CExButton` over it. |
 | `ComboBox`                                   | Engine dropdown. Items come from code, so HUDs build their own dropdowns (`custom-controls.md`).                                                       |
-| `Slider`, `CCvarSlider`                      | Only code can read a `Slider`'s value, so HUDs need `CCvarSlider`, which sets a cvar when released (`cvar_name`, `minvalue`, `maxvalue`). |
+| `Slider`, `CCvarSlider`                      | Only code can read a `Slider`'s value, so HUDs need `CCvarSlider`, which sets a cvar when released (`cvar_name`, `minvalue`, `maxvalue`). For other settings, fake a stepped slider (`custom-controls.md`). |
 | `ToggleButton`, `ExpandButton`               | `ToggleButton` stays on, and `ExpandButton` is an arrow that points right or down. A file can set `selected`, so use them as displays with a `CExButton` on top. |
 | `MenuButton`                                 | Opens a menu that has to come from code. |
 

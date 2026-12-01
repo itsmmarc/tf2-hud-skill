@@ -212,6 +212,43 @@ alias mh_size_medium "mh_size_clear; mh_rsize_clear"
 
 The default option's marker is visible in `mh_menu.res`. Choosing another option has to hide the default's marker as well as show its own.
 
+## Stepped slider
+
+This looks like `<input type="range" min="0" max="5" step="1">`, but it's really a radio group with different styling. It can't be dragged. Each step has an invisible button, and clicking one moves the thumb. Use it for a short range of fixed values. For a cvar, use `CCvarSlider`, which can be dragged.
+
+This example has steps 0 to 5 and starts at 3. Steps are 44 apart, and step 0 is centered at x = 22:
+
+```
+"Row_Level"                            // on Page_General
+{
+    "ControlName" "EditablePanel"  "fieldName" "Row_Level"  "visible" "1"  "wide" "264" "tall" "46" ...
+    // Track, Fill and Thumb: "ControlName" "Panel", "visible" "1", "proportionaltoparent" "1", "paintbackground" "1", "mouseinputenabled" "0", and their own bgcolor_override
+    "Track"   { ... "xpos" "22"  "ypos" "10" "zpos" "1" "wide" "220" "tall" "4" }      // 44 * 5 gaps
+    "Fill"    { ... "xpos" "22"  "ypos" "10" "zpos" "2" "wide" "132" "tall" "4" }      // wide = 44 * step
+    "Thumb"   { ... "xpos" "147" "ypos" "5"  "zpos" "3" "wide" "14"  "tall" "14" "PaintBackgroundType" "2" }   // xpos = 15 + 44 * step
+    "Num_0"   { "ControlName" "CExLabel" "labelText" "0" "xpos" "0"  "ypos" "29" "zpos" "1" "wide" "44" "tall" "14" "textAlignment" "center" "mouseinputenabled" "0" ... }
+    "Num_1"   { ... "labelText" "1" "xpos" "44" }                                      // and so on, up to Num_5
+    "Click_0" { ...Click template, "fieldName" "Click_0", "xpos" "0",  "wide" "44", "border_armed" "NoBorder", "command" "engine mh_level_0; hud_reloadscheme" }
+    "Click_1" { ...Click template, "fieldName" "Click_1", "xpos" "44", "wide" "44", "border_armed" "NoBorder", "command" "engine mh_level_1; hud_reloadscheme" }   // and so on, up to Click_5
+}
+```
+
+```
+// list mh_level.txt in mh_state.res
+alias mh_level_clear "sixense_clear_bindings; sixense_write_bindings myhud/mh_level.txt"
+alias mh_level_log   "con_logfile cfg/myhud/mh_level.txt"
+alias mh_level_0 "mh_level_clear; mh_level_log; echo X; echo {; echo MainMenuOverride; echo {; echo MH_Menu; echo {; echo Page_General; echo {; echo Row_Level; echo {; echo Fill; echo {; echo wide; echo 0; echo }; echo Thumb; echo {; echo xpos; echo 15; echo }}}}}}; mh_unlog"
+alias mh_level_1 "mh_level_clear; mh_level_log; echo X; echo {; echo MainMenuOverride; echo {; echo MH_Menu; echo {; echo Page_General; echo {; echo Row_Level; echo {; echo Fill; echo {; echo wide; echo 44; echo }; echo Thumb; echo {; echo xpos; echo 59; echo }}}}}}; mh_unlog"
+alias mh_level_3 "mh_level_clear"      // the default, so it only clears the file
+// mh_level_2, mh_level_4 and mh_level_5 follow the same pattern
+```
+
+- **Position:** with a spacing of `S`, button `n` is at `S * n` and is `S` wide, so its center is at `S / 2 + S * n`. The thumb's `xpos` is that center minus half its width. The track starts at `S / 2` and is `S * (steps - 1)` wide. If you change the spacing, the thumb's size or the number of steps, update the panels and aliases together.
+- **Click areas:** make the buttons as wide as the spacing so there are no gaps, and tall enough to cover the numbers. Keep their `zpos` above the thumb's. Put them directly in the row so they all have the same `actionsignallevel`, which is `4` here.
+- **One panel for each moving part:** each alias sets the thumb's `xpos` and the fill's `wide`. Unlike the radio group's markers, there's no default to hide. `Fill` is optional.
+- **Rounding:** sizes and positions are scaled and truncated separately, so the thumb can be a pixel off-center at some resolutions.
+- **Applying the value:** these aliases only move the slider. Also apply the setting in every alias, including the default, as in the radio group. If it changes a panel in the same menu, such as a preview, its keys can go in the same file. Use helper aliases if a command would go over 510 characters.
+
 ## Dropdown
 
 A dropdown is a radio group whose options sit in a popover.
@@ -248,7 +285,7 @@ alias mh_font_mono    "mh_fontsel_clear; mh_fontsel_log; echo X; echo {; echo Ma
 
 ## Sliders and text
 
-- `CCvarSlider` (`"cvar_name"`, `"minvalue"`, `"maxvalue"`) binds a slider to a cvar. Its range captions come from the min and max values. On the main menu, it sets the cvar when the slider is released (SDK).
+- `CCvarSlider` (`"cvar_name"`, `"minvalue"`, `"maxvalue"`) binds a slider to a cvar. Its range captions come from the min and max values. On the main menu, it sets the cvar when the slider is released (SDK). For a setting that isn't a cvar, see "Stepped slider".
 - Text input to the HUD isn't possible with `#base` log, since a user can't type into a logged file. Offer fixed choices.
 
 ## Saved state at startup
