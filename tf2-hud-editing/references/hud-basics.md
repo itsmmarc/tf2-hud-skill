@@ -81,6 +81,7 @@ All values are in a 480-tall proportional space unless they use a prefix: `px = 
 | `o1`   | the other axis times 1 (square: `"tall" "40" "wide" "o1"`) |
 
 - `"proportionaltoparent" "1"` makes `f`, `p`, `r`, `c` use the parent's size instead of the screen. Almost every nested panel wants this.
+- **Sizes are truncated to whole pixels, so repeated parts can come out a pixel different.** For example, ten tiles each with a 2-unit strip along the bottom can end up 5 or 6 px thick at 1440p, depending on how each was positioned. To keep them identical, give each repeated part a fixed-size container (`"wide" "30" "tall" "30"`). Inside it, size and place everything relative to the container: `"ypos" "rs1"`, `"wide" "f0"`, `"tall" "p0.0667"`. A child that must fill a strip exactly can be clipped by a strip-sized panel, with an oversized child centered inside (`"ypos" "cs-0.5"`).
 - `zpos` sets draw order among siblings (higher on top).
 - Pinning: `pin_to_sibling`, `pin_corner_to_sibling` (`PIN_TOPLEFT`, `PIN_TOPRIGHT`, `PIN_BOTTOMLEFT`, `PIN_BOTTOMRIGHT`, `PIN_CENTER_TOP`, `PIN_CENTER_RIGHT`, `PIN_CENTER_BOTTOM`, `PIN_CENTER_LEFT`) and `pin_to_sibling_corner`. Your corner goes on the sibling's corner, then xpos/ypos push the panel _away from the sibling's corner_: positive moves right/down from a right/bottom corner and left/up from a left/top one. A chain of pinned panels is the easiest way to build lists that keep their spacing.
 - `cl_hud_minmode 1` makes the game read `<key>_minmode` versions of keys where a file defines them (for example `xpos_minmode`).
@@ -103,8 +104,49 @@ Scheme
 - Colors are `"R G B A"`. Everything else refers to them by name. **Named colors are the way to set a color through a logged file, since a logged value can't contain spaces.**
 - Font entries: `name` (the family name inside the font file, not the file name), `tall`, `weight`, `antialias`, `additive`, `outline`, `dropshadow`, `blur`, `scanlines`, `italic`, `underline`, `symbol`, `custom`, `yres "min max"` (picks the entry for the screen height), `range`. `tall` scales with screen height when the font is used proportionally.
 - `CustomFontFiles` loads `.ttf`/`.otf` files. On Linux, users may need to install the fonts system-wide.
-- Borders come in two kinds: line borders (`Left`/`Right`/`Top`/`Bottom` blocks of `"1" { "color" "Name" "offset" "0 0" }`, with `inset`, `backgroundtype`) and image borders (`bordertype "scalable_image"`, `image`, `src_corner_height/width`, `draw_corner_height/width`, `color`).
-- Scheme files need a game restart. A preview tool such as tf2-sourcescheme-preview helps with `sourcescheme.res`.
+- **Translucent colors blend in linear light, not in sRGB as browsers do.** A dark overlay at 40% alpha darkens much more in-game than in a web mockup, and a light one barely shows. To match a mockup, precompute the blended color and use it opaque, or tune the alpha in-game.
+- **Icon fonts:** a label centers a glyph by its advance width, not by its ink. Icons whose ink is off-center in the font, or a font with broken vertical metrics, can't line up. A copy of the font made with fontTools fixes it: give each icon the same advance, center its ink horizontally and vertically, and set sane ascent and descent. Load it under a new family name.
+- Scheme files need a game restart.
+
+### Borders
+
+There are two kinds of border:
+
+- **Line borders:** `Left`/`Right`/`Top`/`Bottom` blocks of `"1" { "color" "Name" "offset" "0 0" }`, with `inset` and `backgroundtype`. Line `"1"` is at the panel's edge, line `"2"` is next to it, and so on. `offset` trims the line's two ends.
+- **Image borders:** `bordertype "scalable_image"`, with `image`, `src_corner_width/height`, `draw_corner_width/height` and `color`.
+
+Line borders don't scale with the resolution:
+
+- A 3-line border at 1440p measured about 3 px thick, not 3 units.
+- In 1440p screenshots, each 1-line edge measured about 3 px thick, starting at the panel's edge. It covered content next to it: a grid's bottom edge line hid half of a 2-unit strip in the bottom row of tiles.
+- Both measured from user screenshots (2026). The exact rule isn't known, so don't count on a line border's thickness.
+
+For an edge with an exact thickness, use a filled panel instead: an `EditablePanel` with `"paintbackground" "1"`, `"bgcolor_override"`, and a size in units (`"tall" "1"`). Keep it out of the area of the content it borders, so it can't cover it.
+
+`scalable_image` borders scale. The image is cut into nine pieces:
+
+- `src_corner_*` is the corner size in the image's pixels.
+- `draw_corner_*` is the corner size on screen, in proportional units, so it scales with the resolution.
+- The edges stretch the strips between the corners, and the center stretches the middle.
+- `color` tints the image. Use `"255 255 255 255"` to keep the image's own colors.
+
+Uses:
+
+- **A band that scales**, such as a hover strip 2 units thick along the bottom. Draw it in the image's bottom row of pieces, and set the band's thickness with `draw_corner_height`. Give it as `border_armed` on a button.
+- **Rounded corners.** TF2 can't clip a panel's children to rounded corners, so lay a panel over the content with a `scalable_image` border:
+  - Each corner of the image is the background color outside the arc, plus the edge stroke along it. The middle is transparent.
+  - If `src_corner` is half the image, the edge pieces sample where the corners meet, so the stroke continues along the sides.
+  - Draw the stroke `src_corner / draw_corner` pixels thick for 1 unit. For example, a 64 px corner drawn at 4 units needs a 16 px stroke.
+  - Redraw the image whenever `draw_corner` changes.
+
+**Previewing borders:** [tf2-sourcescheme-preview](https://github.com/itsmmarc/tf2-sourcescheme-preview) is a VS Code extension with a border preview. It reads a HUD's `clientscheme.res` or `sourcescheme.res` and the files they `#base`.
+
+- Open it from the square icon in the editor title bar, from the **Preview · Armed · Selected** links above a border definition, or with **TF2: Open Border Preview**.
+- Set **Screen Height** to the user's resolution.
+- **Size** takes HUD units, and **Button borders** shows a button's default, armed and selected borders.
+- It draws `scalable_image` borders the way the game does, using the HUD's own images. Check them there before asking for an in-game test.
+- It still draws border lines 1 px thick, so check line borders in-game.
+- Its main preview draws mock server-browser, options and console dialogs from `sourcescheme.res`.
 - `#base` works in schemes too, so fonts and colors can be chosen by a logged file. They still only apply after a restart.
 
 ## hudlayout.res
@@ -146,4 +188,5 @@ Scheme
   - Only the `.vtf` has to be in an exempt folder. A `.vmt` anywhere under `materials/` works on casual servers as long as its `$basetexture` points into one (user-tested for both folders). A `.vtf` anywhere else draws as the pink-and-black missing texture.
   - `vgui/logos/` is 11 characters shorter, which helps with path limits, but it's also where sprays go. Keep the HUD's files in their own subfolder (`vgui/logos/mh/`).
   - A HUD folder name in the texture path (`replay/thumbnails/<hud>/...`) keeps it from clashing with another mod.
+- `tileImage 1` repeats the image at the texture's own pixel size, so it doesn't scale with the resolution. A texture made for 1440p repeats more often in units at lower resolutions. `scaleImage 1` stretches it to the panel instead.
 - `.vtf` textures should be power-of-two sized. Compress with alpha (DXT5) or keep BGRA8888 for crisp UI.
