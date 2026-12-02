@@ -69,7 +69,7 @@ Load only the reference you need. `properties.md` is a lookup table, so search i
 alias mh_reload_keepmenu "gameui_preventescape; hud_reloadscheme; wait 10; gameui_allowescape"
 ```
 
-Use it in the button's command: `"command" "engine mh_pick_slot_3; mh_reload_keepmenu"`. JumpHUD's save slot buttons use this, and a popover dropdown built on it worked in-game (user-tested): opening it, picking an option and closing it all left the pause menu open. Servers can turn off `wait` (`sv_allow_wait_command 0`), which would run `gameui_allowescape` straight away. Whether the menu then closes hasn't been tested.
+Use it in the button's command: `"command" "engine mh_pick_slot_3; mh_reload_keepmenu"`. Save slot buttons and a popover dropdown built on it worked in-game (user-tested): opening it, picking an option and closing it all left the pause menu open. Servers can turn off `wait` (`sv_allow_wait_command 0`), which would run `gameui_allowescape` straight away. Whether the menu then closes hasn't been tested.
 
 ## Writing style for HUD files
 
