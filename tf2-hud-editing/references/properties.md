@@ -88,6 +88,9 @@ Keys each control reads in `ApplySettings` (Source SDK 2013: `src/vgui2/vgui_con
 | `cvar_name`       | cvar                                                                                                                                                 | CvarToggleCheckButton                 |
 | `cvar_value`      | 0/1 | CvarToggleCheckButton. In the SDK, it only sets a starting state, which the cvar's real value then replaces. It doesn't choose which value counts as checked. |
 | scheme            | `CheckButton.TextColor`, `.BgColor`, `.Border1`, `.Border2`, `.Check`, `.SelectedTextColor`, `.DisabledFgColor`, `.DisabledBgColor`, `.ArmedBgColor` |                                       |
+| color overrides   | `defaultFgColor_override`, `selectedFgColor_override`, ... | Work per checkbox, although `ApplySchemeSettings` sets the scheme colors: Button's colors are registered as overridable and reapplied after it (SDK, user-tested). A cvar sets `selected`, not `depressed`, so on uses the selected colors. |
+
+In the SDK, `CheckButton::ApplySchemeSettings` also turns its background off (`SetPaintBackgroundEnabled(false)`), and `GetBorder` returns nothing, so `paintbackground`, the background colors and borders do nothing. It forces west alignment, and draws its box (`Marlett`, or `MarlettSmall`) plus an unscaled 6 px gap before the text. With the scheme's `Marlett` at tall 20, the text started 29 units right of the checkbox's left edge at 2560x1440 (user-tested). See `custom-controls.md`, "A styled cvar toggle".
 
 ## RadioButton [ToggleButton]
 
