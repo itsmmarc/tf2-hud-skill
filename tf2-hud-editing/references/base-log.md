@@ -93,6 +93,7 @@ alias mh_mkdir "host_writeconfig mh_cfg_backup.cfg full; ds_dir cfg/myhud; ds_lo
      - Text: define a token in `resource/chat_english.txt` (`"mh_reset_warning" "All your settings will be lost!"`) and echo `labelText; echo #mh_reset_warning`.
      - Colors: echo a scheme color _name_ (`fgcolor_override; echo mh_Red`), not `"255 0 0 255"`.
      - VMT vectors such as `"[1 0 0]"` and `"{255 0 0}"`: put them in a small HUD file and echo a `#base` pointer to it (see `vmt.md`).
+- **A label whose text you log needs its `font` and `fgcolor` in the complete block that loads after the log.** Applying the logged `labelText` reapplies all of the label's settings, and any key still missing after merging goes back to its default. Symptom: the logged text (a selected slot, a value) draws in the `Default` font and the scheme's default color, while the rest of the label's control looks right. User-tested with a dropdown that logged its selected value: the font changed until it was defined in the file `hudlayout.res` loads. Load the label's whole block after the logged files, as in "The skeleton" and its table of reset keys in `custom-controls.md`.
 - `;` ends a command and `//` starts a comment, so neither can be echoed. Avoid `"` entirely.
 - Keep names short. They count toward the path limit, and they're typed in many places. Alias names longer than 31 characters are rejected (`Alias name is too long`), so `<prefix><setting>_<value>` has to fit in 31.
 
