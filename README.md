@@ -23,6 +23,9 @@ tf2-hud-editing/
     animations-and-scripts.md    hudanimations, input display, kb_act.lst, startup, shaders, mirror world
     recipes.md                   end-to-end tasks and debugging checklists
     examples.md                  links to working examples in tf2-hud-element-reference
+    live-preview.md              optional: reload, screenshot and crop the running game over RCON
+  scripts/
+    hud_preview.py               the live-preview helper (Python 3.8+, Pillow)
 ```
 
 Sources: Source SDK 2013 (`ValveSoftware/source-sdk-2013`), jumphud, [tf2-hud-element-reference](https://github.com/itsmmarc/tf2-hud-element-reference), and in-game testing.

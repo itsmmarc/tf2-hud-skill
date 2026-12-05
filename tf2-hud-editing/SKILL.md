@@ -30,6 +30,7 @@ A TF2 HUD is a folder in `tf/custom/<hud>/` that overrides the game's `resource/
 | `hudanimations`, input display, `kb_act.lst`, startup scripts, shaders, mirror world           | `references/animations-and-scripts.md`                 |
 | Adding a whole option or an options window tab, moving textures, debugging a `#base` that won't apply | `references/recipes.md`                                |
 | Full working examples of controls, menus, saved state and an options window tab | `references/examples.md` (links to an example HUD) |
+| Checking your edits in the running game yourself (optional live preview: reload, screenshot, crop, diff) | `references/live-preview.md` |
 
 Load only the reference you need. `properties.md` is a lookup table, so search it for the control or key instead of reading all of it.
 
@@ -61,6 +62,13 @@ Load only the reference you need. `properties.md` is a lookup table, so search i
 - `hud_reloadscheme` clears the KeyValues and `.res` caches, then rereads `scripts/hudlayout.res`, the animation manifest and `mod_textures.txt`, and makes existing panels reapply their settings. It doesn't recreate panels, so panels that read their `.res` only when they're created (much of the main menu, team and class menus) can keep old values.
 - `mat_aaquality` is the MSAA quality level (`m_nAAQuality` in the material system config, passed to the video device). Changing it resets the video mode, which vgui handles like a resolution change: `CBaseViewport::OnScreenSizeChanged` runs the same reload *and* deletes and recreates the viewport panels, including `MainMenuOverride`, the team and class menus, the map info and round info panels. That's why `toggle mat_aaquality` refreshes menus that `hud_reloadscheme` can't. The screen flickers while the device resets.
 - `toggle mat_aaquality` really changes the user's setting (it flips between 0 and 1). The quality level only matters with MSAA on, so the change is usually invisible, but mention it in the HUD's notes.
+
+## Previewing your edits (optional)
+
+`scripts/hud_preview.py` reloads the HUD in the running game over RCON, captures a cropped screenshot and saves a PNG you can open, so you can check your work without asking the user for screenshots. It only works if the user has set it up. At the start of visual work, run `python <skill dir>/scripts/hud_preview.py --check` once:
+
+- `connected`: after each round of edits, preview with the right reload and compare the result with what you meant to build. Read `references/live-preview.md` before the first preview.
+- Anything else: carry on without it, as before. Don't push the user to set it up. Mention it once, if they ask how to share previews or say they're tired of sending screenshots.
 
 ## Writing style for HUD files
 
