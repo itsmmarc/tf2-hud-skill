@@ -40,6 +40,7 @@ The script needs Python 3.8+ and Pillow (`pip install pillow`). The default capt
 | `--no-reload` | Skip the reload. |
 | `--run "CMDS"` | Commands to run after the reload, as if they were typed in the console. Use it for HUD aliases, opening a menu or setting a cvar for a state. Repeatable. Its output goes to the game console, not to you. |
 | `--query "CMDS"` | Commands whose console output is printed for you, such as a cvar's value or whether a file `exec`s. Repeatable. |
+| `--defer-frames N` | Frames to `wait` before running `--run` commands (default 60), so they run outside the RCON redirect and logged files get written. |
 | `--wait S` | Seconds between the last command and the capture (default 0.5). Raise it for animations. |
 | `--no-capture` | Run the commands only. |
 | `--out PATH` | Where to save the PNG (default `<temp>/tf2_hud_preview/latest.png`). The previous capture is kept next to it as `*.prev.png`. Use a separate `--out` for each area you're tracking with `--diff`. |
@@ -54,7 +55,7 @@ The script needs Python 3.8+ and Pillow (`pip install pillow`). The default capt
 
 ## Things that behave differently
 
-- **Commands sent over RCON don't write log files.** While an RCON command runs, its console output goes back over RCON instead of to the console, so `echo` never reaches `con_logfile` and logged `#base` files come out empty. `--run` gets around this by sending `wait 1; <commands>`, which runs them on a later frame, outside the redirect. `--query` doesn't, so never `--query` an alias that writes a file.
+- **Commands sent over RCON don't write log files.** While an RCON command runs, its console output goes back over RCON instead of to the console, so `echo` never reaches `con_logfile` and logged `#base` files come out empty. `--run` gets around this by sending `wait N; <commands>` (`--defer-frames N`, default 60), which runs them on a later frame, outside the redirect. At the main menu, `wait 1` wasn't enough: the files were cleared but stayed empty, and `wait 60` worked (tested). Put `hud_reloadscheme` at the end of the `--run` string, with `--no-reload`, so the reload runs after the files are written, and raise `--wait` (2 seconds worked) so the capture comes after both. `--query` isn't deferred, so never `--query` an alias that writes a file.
 - **`--full-reload` recreates the menus.** Anything opened at runtime closes, including panels made visible by a logged `#base` file, until the next `hud_reloadscheme`. To show such a panel again, write its state and reload: `--full-reload --run "mh_show_thing; hud_reloadscheme"`.
 - **`--full-reload` flips `mat_aaquality`** every time (see "Reloading" in `SKILL.md`).
 - **The screenshot is the rendered frame**, at the game's resolution. `.res` units scale by screen height / 480, and the script prints the scale. Ask the user to keep the game at the same resolution while you work, so crops and diffs stay comparable.

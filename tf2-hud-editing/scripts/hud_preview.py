@@ -285,7 +285,9 @@ def main():
     ap.add_argument("--query", action="append", default=[], metavar="CMDS",
                     help="commands whose console output is printed here (cvar values, exec "
                          "errors); don't use for aliases that write files with con_logfile")
-    ap.add_argument("--defer-frames", type=int, default=1, help=argparse.SUPPRESS)
+    ap.add_argument("--defer-frames", type=int, default=60,
+                    help="frames to wait before running --run commands, so they run outside the RCON redirect and "
+                         "con_logfile writes their output (default 60; 1 wasn't enough at the main menu)")
     ap.add_argument("--no-reload", action="store_true", help="skip hud_reloadscheme")
     ap.add_argument("--full-reload", action="store_true",
                     help="hud_reloadscheme + toggle mat_aaquality (main menu, dialogs)")
