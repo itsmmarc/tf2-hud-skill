@@ -30,6 +30,7 @@ A TF2 HUD is a folder in `tf/custom/<hud>/` that overrides the game's `resource/
 | `hudanimations`, input display, `kb_act.lst`, startup scripts, shaders, mirror world           | `references/animations-and-scripts.md`                 |
 | Adding a whole option or an options window tab, moving textures, debugging a `#base` that won't apply | `references/recipes.md`                                |
 | Full working examples of controls, menus, saved state and an options window tab | `references/examples.md` (links to an example HUD) |
+| Checking your edits in the running game yourself (optional live preview: reload, screenshot, crop, diff) | `references/live-preview.md` |
 
 Load only the reference you need. `properties.md` is a lookup table, so search it for the control or key instead of reading all of it.
 
@@ -41,6 +42,7 @@ Load only the reference you need. `properties.md` is a lookup table, so search i
 - **Root names in a `#base`d file are ignored.** Only the keys inside the root block merge.
 - **Console limits when writing files:** quotes can't nest inside an alias, so values can't contain spaces. `;` ends a command and `//` starts a comment. `echo` may write words out of order, so echo one word per `echo` when writing to a file. **Each brace is its own word, even without spaces:** write `echo X; echo {; echo Panel; echo {`, not `echo X{Panel{`. Only closing braces can share an `echo` (`echo }}`). Each `echo` is also its own line. `#base` files don't mind, but `exec` runs each line as a separate command, so **a file that will be `exec`d can only contain one-word commands** (log the name of an alias; see `base-log.md`). Use named scheme colors and localization tokens (`#mh_some_text` in `resource/chat_english.txt`) wherever you'd otherwise need a space.
 - **`sixense_clear_bindings; sixense_write_bindings <path>` empties a file, but only under `tf/cfg/`.** All logged state files go in `tf/cfg/<hud>/`.
+- **Save textures as DXT5 if they have alpha, or DXT1 if they don't**, unless the user asks for another format. See `hud-basics.md`, "Images".
 - **Put custom textures (`.vtf`) in the HUD's own subfolder** of `materials/vgui/replay/thumbnails/` or `materials/vgui/logos/` (for example `vgui/logos/mh/`). Other mods can use these folders too, and sprays go in `logos/`. If the user asks to move textures straight into one of them, suggest a subfolder before moving anything. Don't reorganise an existing HUD's textures unless asked. See `hud-basics.md`, "Images".
 - Positions and sizes are in a 480-tall proportional space, scaled by screen height and truncated. Panels are positioned against their parent, or against the screen unless `proportionaltoparent` is set.
 - Prefer the Source SDK 2013 code (`ValveSoftware/source-sdk-2013`, `src/vgui2/vgui_controls/`, `src/game/client/`) over forum lore when you're unsure what a key does. Say so when the game's behaviour is uncertain, and ask the user to test it in-game.
@@ -70,6 +72,12 @@ alias mh_reload_keepmenu "gameui_preventescape; hud_reloadscheme; wait 10; gameu
 ```
 
 Use it in the button's command: `"command" "engine mh_pick_slot_3; mh_reload_keepmenu"`. Save slot buttons and a popover dropdown built on it worked in-game (user-tested): opening it, picking an option and closing it all left the pause menu open. Servers can turn off `wait` (`sv_allow_wait_command 0`), which would run `gameui_allowescape` straight away. Whether the menu then closes hasn't been tested.
+## Previewing your edits (optional)
+
+`scripts/hud_preview.py` reloads the HUD in the running game over RCON, captures a cropped screenshot and saves a PNG you can open, so you can check your work without asking the user for screenshots. It only works if the user has set it up. At the start of visual work, run `python <skill dir>/scripts/hud_preview.py --check` once:
+
+- `connected`: after each round of edits, preview with the right reload and compare the result with what you meant to build. Read `references/live-preview.md` before the first preview.
+- Anything else: carry on without it, as before. Don't push the user to set it up. Mention it once, if they ask how to share previews or say they're tired of sending screenshots.
 
 ## Writing style for HUD files
 
