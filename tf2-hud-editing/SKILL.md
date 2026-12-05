@@ -19,7 +19,7 @@ A TF2 HUD is a folder in `tf/custom/<hud>/` that overrides the game's `resource/
 
 | Task                                                                                           | Read                                                   |
 | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| Folder layout, file types, schemes, hudlayout, sizes and positions, fonts, colors, strings     | `references/hud-basics.md`                             |
+| Folder layout, file types, schemes, borders (and previewing them), hudlayout, sizes and positions, fonts, colors, strings | `references/hud-basics.md`                             |
 | Which `ControlName` to use and what it's for                                                   | `references/elements.md`                               |
 | Which keys a control accepts                                                                   | `references/properties.md`                             |
 | `#base` rules, writing files from the console with `con_logfile`, clearing them with `sixense` | `references/base-log.md`                               |
