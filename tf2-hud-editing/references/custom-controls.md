@@ -166,6 +166,38 @@ In the SDK, the checkbox receives its own `ApplyChanges` command, which sets the
 
 To make the whole row clickable on the main menu, remove `command`, add `"mouseinputenabled" "0"`, and put a Click button over the row with `"command" "engine toggle r_drawviewmodel"`. Use this if clicking also needs to run other commands or aliases.
 
+### A styled cvar toggle (always shows the real state)
+
+A logged toggle can drift from its cvar when something else changes the cvar (the console, a config, a server resetting cheat cvars). A `CvarToggleCheckButton` can't drift: in the SDK, its `Paint()` reads the cvar (`GetBool()`) every frame and updates `selected`. So stack several with `"mouseinputenabled" "0"` as displays, and put one click button on top (user-tested on the pause menu, locally and on a Valve server).
+
+`CheckButton` never paints a background or border (see `properties.md`), so **every layer is text**, colored per state with `defaultFgColor_override` (off) and `selectedFgColor_override` (on):
+
+- **Fill:** Marlett `g` is a filled square, 0.75 em wide. At font size 44 it's 33 square, enough to cover a 30-square tile. Make the font in the scheme (`"name" "Marlett"`, `"symbol" "1"`, `"range" "0x0000 0x007F"`).
+- **Edges:** more filled squares, shifted so only a strip shows: a full-tile square under the body for a top edge, and one pushed down so only its top 1-2 units show for a bottom edge or lamp.
+- **Shadow:** the same square in a scheme font with `"blur"` (12 worked at size 56), raised so only its soft bottom edge falls inside the tile. Blank off, black with some alpha on.
+- **Icon:** the icon glyph, dim off and colored on.
+
+```
+"Tile"   // clips its children, which hides each checkbox's box
+{
+    "ControlName" "EditablePanel"  "wide" "30" "tall" "30"
+    "Fill"  { "ControlName" "CvarToggleCheckButton" "cvar_name" "cl_hud_minmode" "mouseinputenabled" "0" "zpos" "1"
+              "xpos" "-36" "ypos" "0" "wide" "66" "tall" "30"           // the text starts 29 right, so the square starts near -7
+              "font" "mh_Fill" "labelText" "g"
+              "fgcolor" "65 66 55 255" "defaultFgColor_override" "65 66 55 255" "selectedFgColor_override" "28 29 24 255" }
+    "Click" { ...Click template, "zpos" "10", "command" "engine toggle cl_hud_minmode",
+              "font" "<the icon's font>" "labelText" "<the icon>" "textAlignment" "center",
+              "defaultFgColor_override" "0 0 0 0" "armedFgColor_override" "White"   // invisible until hovered
+              "paintborder" "1" "border_default" "NoBorder" "border_armed" "mh_HoverBorder" "border_selected" "mh_PressBorder" }
+}
+```
+
+- **Hiding the box:** checkboxes force west alignment and draw their box before the text, so shift each one left by where its text starts (29 units at 2560x1440 with the scheme's `Marlett` at tall 20) and let the tile clip the box. Part of that is an unscaled 6 px, so the text can be a unit or two off at other resolutions. For the icon, use a clipping panel the icon's width, centered, so the box is clipped and the icon lines up with the click button's centered glyph.
+- **Hover and press come from the click button.** With mouse input off, the checkboxes never become armed or held. Give the click button the same glyph, invisible until hovered (`armedFgColor_override`), a hover border, and `border_selected` (shown while held). The hover glyph covers the icon whatever its state, so a toggle that's on also shows the hover color.
+- **Cvars that reload the HUD** (`cl_hud_minmode`) close the pause menu. Wrap them: `"engine gameui_preventescape; toggle cl_hud_minmode; wait 10; gameui_allowescape"` (user-tested).
+- `toggle <cvar> 0 2` keeps a non-1 value (`r_drawclipbrushes`), and `GetBool()` still counts it as on.
+- A logged toggle can use the same layers, with its logged file setting the colors, so both kinds look the same.
+
 For a HUD option, draw the tick yourself and log it:
 
 ```
