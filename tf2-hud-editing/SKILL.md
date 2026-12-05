@@ -53,6 +53,7 @@ Load only the reference you need. `properties.md` is a lookup table, so search i
 | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | Most `.res`, `hudlayout.res`, animations, `#base`d state files                    | `hud_reloadscheme`                                                                                           |
 | Menus that don't fully refresh (main menu, dialogs)                               | `hud_reloadscheme; toggle mat_aaquality` (a full reload, as if the resolution changed)                       |
+| A button on the in-game pause menu that changes the menu itself                   | `gameui_preventescape; hud_reloadscheme; wait 10; gameui_allowescape`, so the pause menu stays open (see below) |
 | A VMT                                                                             | `mat_reloadmaterial <path under materials/, no extension>` (needs `sv_cheats 1`; see `vmt.md`). `hud_reloadscheme` restarts proxies, so changed variable starting values apply. |
 | `clientscheme.res`, `sourcescheme.res`, `chatscheme.res` (fonts, colors, borders) | Restart the game                                                                                             |
 | Options pages (`resource/optionssub*.res`) and their `#base`d files, `chat_english.txt` | Restart the game |
@@ -64,6 +65,13 @@ Load only the reference you need. `properties.md` is a lookup table, so search i
 - `mat_aaquality` is the MSAA quality level (`m_nAAQuality` in the material system config, passed to the video device). Changing it resets the video mode, which vgui handles like a resolution change: `CBaseViewport::OnScreenSizeChanged` runs the same reload *and* deletes and recreates the viewport panels, including `MainMenuOverride`, the team and class menus, the map info and round info panels. That's why `toggle mat_aaquality` refreshes menus that `hud_reloadscheme` can't. The screen flickers while the device resets.
 - `toggle mat_aaquality` really changes the user's setting (it flips between 0 and 1). The quality level only matters with MSAA on, so the change is usually invisible, but mention it in the HUD's notes.
 
+**Keeping the pause menu open.** A plain `hud_reloadscheme` from a pause menu button can close the menu. Wrap the reload so Esc can't close it while it runs, then allow Esc again a few frames later:
+
+```
+alias mh_reload_keepmenu "gameui_preventescape; hud_reloadscheme; wait 10; gameui_allowescape"
+```
+
+Use it in the button's command: `"command" "engine mh_pick_slot_3; mh_reload_keepmenu"`. Save slot buttons and a popover dropdown built on it worked in-game (user-tested): opening it, picking an option and closing it all left the pause menu open. Servers can turn off `wait` (`sv_allow_wait_command 0`), which would run `gameui_allowescape` straight away. Whether the menu then closes hasn't been tested.
 ## Previewing your edits (optional)
 
 `scripts/hud_preview.py` reloads the HUD in the running game over RCON, captures a cropped screenshot and saves a PNG you can open, so you can check your work without asking the user for screenshots. It only works if the user has set it up. At the start of visual work, run `python <skill dir>/scripts/hud_preview.py --check` once:
