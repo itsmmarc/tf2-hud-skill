@@ -59,6 +59,22 @@ The script needs Python 3.8+ and Pillow (`pip install pillow`). The default capt
 - **`--full-reload` flips `mat_aaquality`** every time (see "Reloading" in `SKILL.md`).
 - **The screenshot is the rendered frame**, at the game's resolution. `.res` units scale by screen height / 480, and the script prints the scale. Ask the user to keep the game at the same resolution while you work, so crops and diffs stay comparable.
 - Screenshots go to `tf/screenshots/` for a moment. The script deletes each one after reading it.
+- **The user may have their own copy of the game open** without RCON (the check can't connect, but `tf_win64.exe` is
+  running). Don't close it or start a second one over it; ask them.
+
+## Hover, scrolling and timing (Windows)
+
+- **Hover and the mouse wheel** can be tested by moving the real cursor over the game window with `ctypes`:
+  `user32.SetForegroundWindow(hwnd)`, `SetCursorPos(x, y)` (move it a pixel and back so the game sees it), and
+  `mouse_event(0x800, 0, 0, -120, 0)` for one wheel notch down. Tell the user first: it moves their cursor. Don't
+  simulate clicks on buttons that change their settings.
+- **Capture hover with `--no-reload`.** After a `hud_reloadscheme` with the cursor already over a button, it keeps its
+  hover image but not its `armedFgColor_override` text color until the cursor leaves and comes back. Move the cursor
+  off and onto the button, then capture without reloading.
+- **Time a click** over RCON: the game answers between frames, so the time from sending `<the button's commands>`
+  until an `echo` sent after it returns covers the reload, and a second `echo` covers the next frame too. Compare with a
+  plain `echo` (about 20 ms) and take the median of several runs. To see what one file costs, time it again with that
+  file emptied.
 
 ## Setting it up
 

@@ -105,7 +105,7 @@ alias mh_mkdir "host_writeconfig mh_cfg_backup.cfg full; ds_dir cfg/myhud; ds_lo
 | **Inline KeyValues** | `echo X; echo {; echo MainMenuOverride; echo {; echo Page_Two; echo {; echo visible; echo 1; echo }}}` | Small switches, like one panel's visibility or one label's token. No extra file per option, but it can't contain spaces and it's harder to maintain.                    |
 | **Script**           | `echo mh_skeys_set_off` (the name of an alias)         | Saved state for toggles and settings that are cvars or aliases. Put the real command in an alias, such as `alias mh_skeys_set_off "alias mh_skeys_toggle mh_skeys_on"`. Define it before you `exec` the file at startup. |
 
-Pointers and inline KeyValues are read by `#base` lines. Scripts are read by `exec`. One logged file should hold one kind.
+Pointers and inline KeyValues are read by `#base` lines. Scripts are read by `exec`, at startup or from a button (`"command" "engine mh_x_default; exec myhud/mh_x_cur.txt; hud_reloadscheme"`: the exec'd line runs before the rest, tested in-game). One logged file should hold one kind.
 
 ## Naming
 

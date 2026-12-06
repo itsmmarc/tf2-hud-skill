@@ -23,7 +23,7 @@ A TF2 HUD is a folder in `tf/custom/<hud>/` that overrides the game's `resource/
 | Which `ControlName` to use and what it's for                                                   | `references/elements.md`                               |
 | Which keys a control accepts                                                                   | `references/properties.md`                             |
 | `#base` rules, writing files from the console with `con_logfile`, clearing them with `sixense` | `references/base-log.md`                               |
-| Checkboxes, radio groups, stepped sliders, dropdowns, popovers, confirm dialogs, multi-page menus, saved state  | `references/custom-controls.md` (copy-paste templates) |
+| Checkboxes, radio groups, stepped sliders, dropdowns, popovers, confirm dialogs, multi-page menus, scrolling lists, saved state  | `references/custom-controls.md` (copy-paste templates) |
 | Swapping VMT textures and variables, material proxy maths                                      | `references/vmt.md`                                    |
 | Where custom textures go, `sv_pure`                                                            | `references/hud-basics.md` ("Images")                  |
 | Speedos: speed maths, digit textures and layouts (0-9, 0-99, 0-3500), colors by range          | `references/speedos.md`                                |
@@ -42,7 +42,7 @@ Load only the reference you need. `properties.md` is a lookup table, so search i
 - **Root names in a `#base`d file are ignored.** Only the keys inside the root block merge.
 - **Console limits when writing files:** quotes can't nest inside an alias, so values can't contain spaces. `;` ends a command and `//` starts a comment. `echo` may write words out of order, so echo one word per `echo` when writing to a file. **Each brace is its own word, even without spaces:** write `echo X; echo {; echo Panel; echo {`, not `echo X{Panel{`. Only closing braces can share an `echo` (`echo }}`). Each `echo` is also its own line. `#base` files don't mind, but `exec` runs each line as a separate command, so **a file that will be `exec`d can only contain one-word commands** (log the name of an alias; see `base-log.md`). Use named scheme colors and localization tokens (`#mh_some_text` in `resource/chat_english.txt`) wherever you'd otherwise need a space.
 - **`sixense_clear_bindings; sixense_write_bindings <path>` empties a file, but only under `tf/cfg/`.** All logged state files go in `tf/cfg/<hud>/`.
-- **Save textures as DXT5 if they have alpha, or DXT1 if they don't**, unless the user asks for another format. See `hud-basics.md`, "Images".
+- **Save textures as DXT5 if they have alpha, or DXT1 if they don't**, unless the user asks for another format. Check UI gradients and thin lines for banding first, and keep those uncompressed. See `hud-basics.md`, "Images".
 - **Put custom textures (`.vtf`) in the HUD's own subfolder** of `materials/vgui/replay/thumbnails/` or `materials/vgui/logos/` (for example `vgui/logos/mh/`). Other mods can use these folders too, and sprays go in `logos/`. If the user asks to move textures straight into one of them, suggest a subfolder before moving anything. Don't reorganise an existing HUD's textures unless asked. See `hud-basics.md`, "Images".
 - Positions and sizes are in a 480-tall proportional space, scaled by screen height and truncated. Panels are positioned against their parent, or against the screen unless `proportionaltoparent` is set.
 - Prefer the Source SDK 2013 code (`ValveSoftware/source-sdk-2013`, `src/vgui2/vgui_controls/`, `src/game/client/`) over forum lore when you're unsure what a key does. Say so when the game's behaviour is uncertain, and ask the user to test it in-game.
@@ -83,5 +83,5 @@ Use it in the button's command: `"command" "engine mh_pick_slot_3; mh_reload_kee
 
 - Keep the HUD's existing indentation and key casing. KeyValues keys are case-insensitive, but consistency makes `grep` work.
 - Comment non-obvious values (`// pinned to X because ...`).
-- Give every panel a unique `fieldName` among its siblings. A `#base` or hudlayout override finds panels by that name and by nesting.
+- Give every panel a unique block name among its siblings. A `#base` or hudlayout override finds panels by that name and by nesting (`fieldName` repeats it, but the game reads the block's name).
 - Don't edit the game's own files. Override them by copying them into the HUD at the same path.
