@@ -104,6 +104,11 @@ Scheme
 - Font entries: `name` (the family name inside the font file, not the file name), `tall`, `weight`, `antialias`, `additive`, `outline`, `dropshadow`, `blur`, `scanlines`, `italic`, `underline`, `symbol`, `custom`, `yres "min max"` (picks the entry for the screen height), `range`. `tall` scales with screen height when the font is used proportionally.
 - `CustomFontFiles` loads `.ttf`/`.otf` files. On Linux, users may need to install the fonts system-wide.
 - Borders come in two kinds: line borders (`Left`/`Right`/`Top`/`Bottom` blocks of `"1" { "color" "Name" "offset" "0 0" }`, with `inset`, `backgroundtype`) and image borders (`bordertype "scalable_image"`, `image`, `src_corner_height/width`, `draw_corner_height/width`, `color`).
+- **A line border's lines aren't 1 px.** They scale with the screen height (height / 720, 1.5 at 1080p). Measured from 1080p screenshots, every line is 2 px, and each line starts about 1.5 px after the one before, so it overlaps the previous line by a pixel and is drawn over it: one line shows 2 px, two lines 3 px (the first line's top pixel, then the second line's 2 px). So:
+  - The thinnest line a border can draw is 2 px at 1080p, even as a second line under a `"Blank"` first one.
+  - A 1 px line needs something to cover one of its pixels: a second border on another panel above it (a key's edge drawn above its highlight: edge `"1"` on top, highlight as line `"2"` of a border below, so the edge covers its first pixel), a parent panel that clips it, a texture or a font glyph. A single border with an edge and a highlight (`"1" Edge`, `"2" Highlight`) shows a 1 px edge and a 2 px highlight.
+  - Design multi-line borders in lines, not pixels: a border written as "2 px" with two lines comes out 3 px.
+  - A line border draws over the outer pixels of whatever is under it, so a lamp or highlight along a panel's edge loses about 2 px at 1080p to a one-line edge on top.
 - Scheme files need a game restart. A preview tool such as tf2-sourcescheme-preview helps with `sourcescheme.res`.
 - `#base` works in schemes too, so fonts and colors can be chosen by a logged file. They still only apply after a restart.
 
