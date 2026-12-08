@@ -165,4 +165,6 @@ In the SDK, `CheckButton::ApplySchemeSettings` also turns its background off (`S
 
 ## Keys read from scheme borders on any panel
 
-A border can also carry `paintfirst 1` (paint the border under the background and text) and `backgroundtype` (set on the border, read by the panel). Line border `inset "l t r b"` shrinks the area the text paints in, but not the background.
+A border can also carry `backgroundtype` (set on the border, read by the panel). Line border `inset "l t r b"` shrinks the area the text paints in, but not the background.
+
+`paintfirst 1` (paint the border under the background and text) only affects image borders (`scalable_image`, `image`). A line border ignores it and always paints last, over the panel's text and children. Tested in TF2: a sourcescheme `FrameBorder` with `paintfirst 1` and a 34-line top still covered the window's title and close button, exactly as without the key, while a `scalable_image` `FrameBorder` paints under the title. To put a fill under a window title, use the frame's caption fill (`FrameTitleBar.BgColor`, painted in `Frame::PaintBackground` before the title) and keep the line border's lines clear of the title.
